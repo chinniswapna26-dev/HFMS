@@ -1,0 +1,215 @@
+{% extends "core/base.html" %}
+
+{% block title %}Notifications | HFMS{% endblock %}
+
+{% block content %}
+
+<style>
+    .nt-banner {
+        background: linear-gradient(135deg,#173f72,#2864a5);
+        color: white;
+        padding: 28px;
+        border-radius: 12px;
+        margin-bottom: 24px;
+    }
+
+    .nt-banner h1 {
+        margin: 0 0 10px;
+    }
+
+    .nt-stats {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+
+    .nt-card {
+        background: white;
+        border: 1px solid #dfe7f1;
+        padding: 22px;
+        border-radius: 10px;
+        margin-bottom: 16px;
+        overflow-wrap: anywhere;
+    }
+
+    .nt-unread {
+        border-left: 5px solid #2563eb;
+        background: #eff6ff;
+    }
+
+    .nt-number {
+        font-size: 30px;
+        font-weight: bold;
+        color: #173f72;
+    }
+
+    .nt-title {
+        color: #173f72;
+        font-size: 18px;
+        font-weight: bold;
+    }
+
+    .nt-date {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .nt-message {
+        color: #334155;
+        line-height: 1.7;
+        margin: 12px 0;
+    }
+
+    .nt-btn {
+        display: inline-block;
+        padding: 10px 16px;
+        background: #1769c2;
+        color: white;
+        border: none;
+        border-radius: 7px;
+        text-decoration: none;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .nt-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .nt-pagination {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-top: 24px;
+    }
+
+    @media(max-width: 550px) {
+        .nt-stats {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="nt-banner">
+    <h1>
+        <i class="fas fa-bell"></i>
+        My Notifications
+    </h1>
+    <p>Stay updated with your HFMS activities.</p>
+</div>
+
+<div class="nt-stats">
+
+    <div class="nt-card">
+        <p>Total Notifications</p>
+        <div class="nt-number">{{ total_count }}</div>
+    </div>
+
+    <div class="nt-card">
+        <p>Unread Notifications</p>
+        <div class="nt-number">{{ unread_count }}</div>
+    </div>
+
+</div>
+
+<div class="nt-toolbar">
+
+    {% if unread_count %}
+        <form method="POST"
+              action="{% url 'mark_all_notifications_read' %}">
+
+            {% csrf_token %}
+
+            <button class="nt-btn" type="submit">
+                Mark All as Read
+            </button>
+
+        </form>
+    {% endif %}
+
+    <a href="{% url 'dashboard' %}" class="nt-btn">
+        Back to Dashboard
+    </a>
+
+</div>
+
+{% for notification in notifications %}
+
+    <div class="nt-card {% if not notification.is_read %}nt-unread{% endif %}">
+
+        <div class="nt-title">
+            <i class="fas fa-bell"></i>
+            {{ notification.title }}
+        </div>
+
+        <p class="nt-date">
+            {{ notification.created_at|date:"d M Y, h:i A" }}
+            |
+            {{ notification.notification_type }}
+            |
+            {% if notification.is_read %}
+                Read
+            {% else %}
+                Unread
+            {% endif %}
+        </p>
+
+        <div class="nt-message">
+            {{ notification.message }}
+        </div>
+
+        {% if not notification.is_read %}
+
+            <form method="POST"
+                  action="{% url 'mark_notification_read' notification.id %}">
+
+                {% csrf_token %}
+
+                <button type="submit" class="nt-btn">
+                    Mark as Read
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </div>
+
+{% empty %}
+
+    <div class="nt-card">
+        <h3>No Notifications Yet</h3>
+        <p>Your new notifications will appear here.</p>
+    </div>
+
+{% endfor %}
+
+<div class="nt-pagination">
+
+    {% if notifications.has_previous %}
+        <a class="nt-btn"
+           href="?page={{ notifications.previous_page_number }}">
+            Previous
+        </a>
+    {% endif %}
+
+    <span>
+        Page {{ notifications.number }}
+        of {{ notifications.paginator.num_pages }}
+    </span>
+
+    {% if notifications.has_next %}
+        <a class="nt-btn"
+           href="?page={{ notifications.next_page_number }}">
+            Next
+        </a>
+    {% endif %}
+
+</div>
+
+{% endblock %}

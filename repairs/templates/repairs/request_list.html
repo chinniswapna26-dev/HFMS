@@ -1,0 +1,1162 @@
+{% extends "core/base.html" %}
+
+{% block title %}
+{% if is_student %}My Complaints{% else %}Repair Requests{% endif %} | HFMS
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .repair-container {
+        width: 100%;
+        color: #1e293b;
+    }
+
+    .repair-banner {
+        background: linear-gradient(135deg, #173f72, #2864a5);
+        color: white;
+        padding: 28px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+    }
+
+    .repair-banner h1 {
+        margin: 0 0 8px;
+        font-size: 28px;
+    }
+
+    .repair-banner p {
+        margin: 0;
+        color: #dbeafe;
+    }
+
+    .repair-panel {
+        background: white;
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, 0.06);
+    }
+
+    .repair-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .repair-top h2 {
+        color: #17365f;
+        margin: 0 0 8px;
+    }
+
+    .repair-top p {
+        color: #64748b;
+        margin: 0;
+    }
+
+    /* Buttons */
+
+    .repair-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        background: #1769c2;
+        color: white;
+        padding: 11px 16px;
+        border: none;
+        border-radius: 7px;
+        text-decoration: none;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .repair-btn:hover {
+        background: #12549c;
+        color: white;
+    }
+
+    .repair-primary {
+        background: #17365f;
+    }
+
+    .repair-primary:hover {
+        background: #2864a5;
+    }
+
+    .repair-secondary {
+        background: #eef3f9;
+        color: #17365f;
+    }
+
+    .repair-secondary:hover {
+        background: #dbe5f1;
+        color: #17365f;
+    }
+
+    .repair-delete {
+        background: #dc2626;
+    }
+
+    .repair-delete:hover {
+        background: #b91c1c;
+    }
+
+    /* Student information */
+
+    .complaint-info {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1e40af;
+        padding: 15px 18px;
+        border-radius: 8px;
+        margin-bottom: 22px;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    /* Search and filters */
+
+    .repair-filter-panel {
+        background: #f8fbff;
+        border: 1px solid #dbe5f1;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 22px;
+    }
+
+    .repair-filter-panel h3 {
+        color: #17365f;
+        margin: 0 0 18px;
+    }
+
+    .repair-filter-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+        gap: 15px;
+    }
+
+    .repair-filter-grid.student-filters {
+        grid-template-columns: 2fr 1fr 1fr;
+    }
+
+    .repair-field {
+        min-width: 0;
+    }
+
+    .repair-field label {
+        display: block;
+        font-size: 14px;
+        font-weight: bold;
+        color: #334155;
+        margin-bottom: 8px;
+    }
+
+    .repair-field input,
+    .repair-field select {
+        width: 100%;
+        padding: 11px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        background: white;
+        color: #1e293b;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+
+    .repair-field input:focus,
+    .repair-field select:focus {
+        outline: none;
+        border-color: #1769c2;
+        box-shadow: 0 0 0 3px rgba(23, 105, 194, 0.1);
+    }
+
+    .repair-filter-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+    }
+
+    .repair-count {
+        color: #475569;
+        font-size: 14px;
+        margin-bottom: 16px;
+    }
+
+    .repair-count strong {
+        color: #17365f;
+    }
+
+    /* Table */
+
+    .repair-table-wrapper {
+        overflow-x: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+    }
+
+    .repair-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1300px;
+    }
+
+    .repair-table.student-table {
+        min-width: 1000px;
+    }
+
+    .repair-table th {
+        background: #17365f;
+        color: white;
+        padding: 14px;
+        text-align: left;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    .repair-table td {
+        padding: 14px;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    .repair-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .repair-table tr:hover td {
+        background: #f8fafc;
+    }
+
+    .repair-description {
+        min-width: 180px;
+        max-width: 300px;
+        overflow-wrap: anywhere;
+        line-height: 1.6;
+    }
+
+    .repair-id {
+        color: #17365f;
+        font-weight: bold;
+        white-space: nowrap;
+    }
+
+    .repair-category {
+        display: inline-block;
+        background: #dbeafe;
+        color: #1e40af;
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    /* Status colours */
+
+    .repair-status {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        white-space: nowrap;
+    }
+
+    .repair-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .repair-progress {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .repair-completed {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .repair-default {
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .repair-unassigned {
+        color: #64748b;
+        font-style: italic;
+    }
+
+    /* Status information */
+
+    .status-guide {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        padding: 18px;
+        margin-top: 25px;
+        background: #f8fbff;
+        border: 1px solid #dbe5f1;
+        border-radius: 10px;
+    }
+
+    .status-guide-item {
+        flex: 1;
+        min-width: 180px;
+    }
+
+    .status-guide-item p {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.6;
+        margin: 10px 0 0;
+    }
+
+    /* Admin actions */
+
+    .repair-actions {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .repair-actions form {
+        margin: 0;
+    }
+
+    .repair-actions .repair-btn {
+        padding: 8px 11px;
+        font-size: 12px;
+    }
+
+    .repair-empty {
+        text-align: center;
+        padding: 35px !important;
+        color: #64748b;
+    }
+
+    .repair-empty i {
+        display: block;
+        font-size: 30px;
+        color: #8ca7c8;
+        margin-bottom: 12px;
+    }
+
+    /* Messages */
+
+    .repair-message {
+        padding: 13px 16px;
+        border-radius: 7px;
+        margin-bottom: 15px;
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .repair-message.error {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .repair-bottom {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 24px;
+    }
+
+    /* Responsive design */
+
+    @media (max-width: 1100px) {
+        .repair-filter-grid,
+        .repair-filter-grid.student-filters {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .repair-filter-grid,
+        .repair-filter-grid.student-filters {
+            grid-template-columns: 1fr;
+        }
+
+        .repair-panel {
+            padding: 16px;
+        }
+
+        .repair-banner {
+            padding: 20px;
+        }
+
+        .repair-banner h1 {
+            font-size: 23px;
+        }
+
+        .status-guide {
+            flex-direction: column;
+        }
+    }
+
+</style>
+
+
+<div class="repair-container">
+
+    <!-- Page Banner -->
+
+    <div class="repair-banner">
+
+        {% if is_student %}
+
+            <h1>
+                <i class="fas fa-clipboard-list"></i>
+                My Complaints
+            </h1>
+
+            <p>
+                View and track your hostel repair complaints.
+            </p>
+
+        {% else %}
+
+            <h1>
+                <i class="fas fa-tools"></i>
+                Repairs &amp; Maintenance
+            </h1>
+
+            <p>
+                Manage campus maintenance and repair requests.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <div class="repair-panel">
+
+        <!-- Page Heading -->
+
+        <div class="repair-top">
+
+            <div>
+
+                {% if is_student %}
+
+                    <h2>My Repair Complaints</h2>
+
+                    <p>
+                        Check the progress of your submitted complaints.
+                    </p>
+
+                {% else %}
+
+                    <h2>Maintenance Requests</h2>
+
+                    <p>
+                        View, search and manage campus repair requests.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+
+            <a href="{% url 'add_request' %}"
+               class="repair-btn repair-primary">
+
+                <i class="fas fa-plus"></i>
+
+                {% if is_student %}
+
+                    Raise Complaint
+
+                {% else %}
+
+                    Add New Request
+
+                {% endif %}
+
+            </a>
+
+        </div>
+
+
+        <!-- Messages -->
+
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div class="repair-message {{ message.tags }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+
+        <!-- Student Information -->
+
+        {% if is_student %}
+
+            <div class="complaint-info">
+
+                <i class="fas fa-info-circle"></i>
+
+                This page displays only your submitted complaints.
+                The maintenance team will review your complaints,
+                assign staff and update their status.
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- Search and Filter Panel -->
+
+        <div class="repair-filter-panel">
+
+            <h3>
+
+                <i class="fas fa-filter"></i>
+
+                {% if is_student %}
+
+                    Search &amp; Filter Complaints
+
+                {% else %}
+
+                    Search &amp; Filter Requests
+
+                {% endif %}
+
+            </h3>
+
+
+            <form method="GET"
+                  action="{% url 'request_list' %}">
+
+                <div class="repair-filter-grid {% if is_student %}student-filters{% endif %}">
+
+                    <!-- Search -->
+
+                    <div class="repair-field">
+
+                        <label for="repairSearch">
+
+                            {% if is_student %}
+
+                                Search Complaints
+
+                            {% else %}
+
+                                Search Requests
+
+                            {% endif %}
+
+                        </label>
+
+                        <input type="text"
+                               id="repairSearch"
+                               name="search"
+                               value="{{ search_query }}"
+                               placeholder="{% if is_student %}Category, room or description{% else %}Student, room or description{% endif %}">
+
+                    </div>
+
+
+                    <!-- Category Filter -->
+
+                    <div class="repair-field">
+
+                        <label for="repairCategory">
+                            Category
+                        </label>
+
+                        <select name="category"
+                                id="repairCategory">
+
+                            <option value="">
+                                All Categories
+                            </option>
+
+                            {% for value, label in categories %}
+
+                                <option value="{{ value }}"
+                                    {% if selected_category == value %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ label }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- Status Filter -->
+
+                    <div class="repair-field">
+
+                        <label for="repairStatus">
+                            Status
+                        </label>
+
+                        <select name="status"
+                                id="repairStatus">
+
+                            <option value="">
+                                All Statuses
+                            </option>
+
+                            {% for value, label in statuses %}
+
+                                <option value="{{ value }}"
+                                    {% if selected_status == value %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ label }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- Staff Filter: Admin and Staff Only -->
+
+                    {% if not is_student %}
+
+                        <div class="repair-field">
+
+                            <label for="repairStaff">
+                                Assigned Staff
+                            </label>
+
+                            <select name="staff"
+                                    id="repairStaff">
+
+                                <option value="">
+                                    All Staff
+                                </option>
+
+                                <option value="unassigned"
+                                    {% if selected_staff == "unassigned" %}
+                                        selected
+                                    {% endif %}>
+
+                                    Unassigned
+
+                                </option>
+
+                                {% for staff in staff_members %}
+
+                                    <option value="{{ staff.id }}"
+                                        {% if selected_staff == staff.id|stringformat:"s" %}
+                                            selected
+                                        {% endif %}>
+
+                                        {{ staff.name }}
+
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- Filter Buttons -->
+
+                <div class="repair-filter-actions">
+
+                    <button type="submit"
+                            class="repair-btn">
+
+                        <i class="fas fa-search"></i>
+                        Apply Filters
+
+                    </button>
+
+
+                    <a href="{% url 'request_list' %}"
+                       class="repair-btn repair-secondary">
+
+                        <i class="fas fa-redo"></i>
+                        Clear Filters
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- Matching Record Count -->
+
+        <div class="repair-count">
+
+            Showing
+
+            <strong>
+                {{ filtered_count|default_if_none:"0" }}
+            </strong>
+
+            {% if is_student %}
+
+                complaint(s)
+
+            {% else %}
+
+                maintenance request(s)
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- Complaints Table -->
+
+        <div class="repair-table-wrapper">
+
+            <table class="repair-table {% if is_student %}student-table{% endif %}">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+
+                            {% if is_student %}
+
+                                Complaint ID
+
+                            {% else %}
+
+                                Request ID
+
+                            {% endif %}
+
+                        </th>
+
+
+                        {% if not is_student %}
+
+                            <th>Student</th>
+
+                        {% endif %}
+
+
+                        <th>Building</th>
+
+                        <th>Room</th>
+
+                        <th>Category</th>
+
+                        <th>Description</th>
+
+                        <th>Assigned Staff</th>
+
+                        <th>
+
+                            {% if is_student %}
+
+                                Submitted On
+
+                            {% else %}
+
+                                Created On
+
+                            {% endif %}
+
+                        </th>
+
+                        <th>Status</th>
+
+
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for item in requests %}
+
+                        <tr>
+
+                            <!-- Actual Complaint ID -->
+
+                            <td class="repair-id">
+
+                                #{{ item.id }}
+
+                            </td>
+
+
+                            <!-- Student Details -->
+
+                            {% if not is_student %}
+
+                                <td>
+
+                                    <strong>
+                                        {{ item.student.full_name }}
+                                    </strong>
+
+                                    <br>
+
+                                    <small>
+                                        {{ item.student.student_id }}
+                                    </small>
+
+                                </td>
+
+                            {% endif %}
+
+
+                            <!-- Building -->
+
+                            <td>
+
+                                {{ item.room.building.name }}
+
+                            </td>
+
+
+                            <!-- Room -->
+
+                            <td>
+
+                                {{ item.room.room_number }}
+
+                            </td>
+
+
+                            <!-- Category -->
+
+                            <td>
+
+                                <span class="repair-category">
+
+                                    {{ item.get_category_display }}
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- Description -->
+
+                            <td class="repair-description">
+
+                                {{ item.description|linebreaksbr }}
+
+                            </td>
+
+
+                            <!-- Assigned Staff -->
+
+                            <td>
+
+                                {% if item.assigned_staff %}
+
+                                    <strong>
+                                        {{ item.assigned_staff.name }}
+                                    </strong>
+
+                                    <br>
+
+                                    <small>
+                                        {{ item.assigned_staff.specialization }}
+                                    </small>
+
+                                {% else %}
+
+                                    <span class="repair-unassigned">
+
+                                        {% if is_student %}
+
+                                            Not Assigned Yet
+
+                                        {% else %}
+
+                                            Unassigned
+
+                                        {% endif %}
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- Created Date -->
+
+                            <td>
+
+                                {{ item.created_at|date:"d M Y, h:i A" }}
+
+                            </td>
+
+
+                            <!-- Complaint Status -->
+
+                            <td>
+
+                                {% if item.status == "Pending" %}
+
+                                    <span class="repair-status repair-pending">
+
+                                        Pending
+
+                                    </span>
+
+                                {% elif item.status == "In Progress" %}
+
+                                    <span class="repair-status repair-progress">
+
+                                        In Progress
+
+                                    </span>
+
+                                {% elif item.status == "Completed" %}
+
+                                    <span class="repair-status repair-completed">
+
+                                        Completed
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="repair-status repair-default">
+
+                                        {{ item.status }}
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            
+                            <!-- Request Actions -->
+
+                            <td>
+
+                                <div class="repair-actions">
+
+                                    <a href="{% url 'request_detail' item.id %}"
+                                       class="repair-btn"
+                                       style="white-space: nowrap;">
+
+                                        <i class="fas fa-eye"></i>
+                                        View Details
+
+                                    </a>
+
+                                    {% if not is_student %}
+
+                                        <a href="{% url 'edit_request' item.id %}"
+                                           class="repair-btn">
+
+                                            <i class="fas fa-edit"></i>
+                                            Edit
+
+                                        </a>
+
+                                        {% if user.is_superuser %}
+
+                                            <form method="POST"
+                                                  action="{% url 'delete_request' item.id %}"
+                                                  onsubmit="return confirm('Delete this maintenance request?');">
+
+                                                {% csrf_token %}
+
+                                                <button type="submit"
+                                                        class="repair-btn repair-delete">
+
+                                                    <i class="fas fa-trash"></i>
+                                                    Delete
+
+                                                </button>
+
+                                            </form>
+
+                                        {% endif %}
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="{% if is_student %}9{% else %}10{% endif %}"
+                                class="repair-empty">
+
+                                <i class="fas fa-clipboard-list"></i>
+
+                                {% if is_student %}
+
+                                    No matching complaints found.
+
+                                {% else %}
+
+                                    No matching maintenance requests found.
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- Student Status Guide -->
+
+        {% if is_student %}
+
+            <div class="status-guide">
+
+                <div class="status-guide-item">
+
+                    <span class="repair-status repair-pending">
+
+                        <i class="fas fa-clock"></i>
+                        Pending
+
+                    </span>
+
+                    <p>
+
+                        Your complaint has been submitted and
+                        is waiting for review or maintenance work.
+
+                    </p>
+
+                </div>
+
+
+                <div class="status-guide-item">
+
+                    <span class="repair-status repair-progress">
+
+                        <i class="fas fa-tools"></i>
+                        In Progress
+
+                    </span>
+
+                    <p>
+
+                        Your complaint is currently being
+                        handled by the maintenance team.
+
+                    </p>
+
+                </div>
+
+
+                <div class="status-guide-item">
+
+                    <span class="repair-status repair-completed">
+
+                        <i class="fas fa-check-circle"></i>
+                        Completed
+
+                    </span>
+
+                    <p>
+
+                        The maintenance team has marked
+                        your complaint as resolved.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- Navigation -->
+
+        <div class="repair-bottom">
+
+            <a href="{% url 'repairs_dashboard' %}"
+               class="repair-btn repair-secondary">
+
+                <i class="fas fa-arrow-left"></i>
+
+                {% if is_student %}
+
+                    Back to My Repairs
+
+                {% else %}
+
+                    Back to Repairs Dashboard
+
+                {% endif %}
+
+            </a>
+
+
+            {% if is_student %}
+
+                <a href="{% url 'request_list' %}"
+                   class="repair-btn repair-secondary">
+
+                    <i class="fas fa-sync-alt"></i>
+
+                    Refresh Complaints
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

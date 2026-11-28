@@ -1,0 +1,505 @@
+{% extends "core/base.html" %}
+
+{% block title %}My Profile | HFMS{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .profile-container {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .profile-card {
+        background: white;
+        border-radius: 14px;
+        padding: 30px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+        margin-bottom: 25px;
+    }
+
+    .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 25px;
+        padding-bottom: 25px;
+        border-bottom: 1px solid #e2e8f0;
+        margin-bottom: 25px;
+    }
+
+    .profile-avatar {
+        width: 100px;
+        height: 100px;
+        background: #e0edff;
+        color: #17365f;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 42px;
+        font-weight: bold;
+        flex-shrink: 0;
+    }
+
+    .profile-name {
+        font-size: 28px;
+        color: #17365f;
+        margin-bottom: 8px;
+    }
+
+    .profile-email {
+        color: #64748b;
+        margin-bottom: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-badges {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .profile-role {
+        background: #e0edff;
+        color: #1769c2;
+        padding: 6px 13px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    .status-active {
+        background: #dcfce7;
+        color: #166534;
+        padding: 6px 13px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    .status-inactive {
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 6px 13px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    .profile-section-title {
+        font-size: 22px;
+        color: #17365f;
+        margin-bottom: 22px;
+    }
+
+    .profile-details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .profile-detail {
+        background: #f8fbff;
+        border: 1px solid #dce6f2;
+        border-radius: 10px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        min-width: 0;
+    }
+
+    .profile-detail-icon {
+        width: 45px;
+        height: 45px;
+        background: #e0edff;
+        color: #1769c2;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        flex-shrink: 0;
+    }
+
+    .profile-detail-label {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 7px;
+    }
+
+    .profile-detail-value {
+        color: #17365f;
+        font-size: 15px;
+        font-weight: bold;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 30px;
+        padding-top: 25px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .profile-action-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 12px 20px;
+        background: #17365f;
+        color: white;
+        text-decoration: none;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: bold;
+        transition: background 0.2s;
+    }
+
+    .profile-action-button:hover {
+        background: #2c5d99;
+    }
+
+    .profile-secondary-button {
+        background: #e0edff;
+        color: #17365f;
+    }
+
+    .profile-secondary-button:hover {
+        background: #cbdff8;
+    }
+
+    @media (max-width: 700px) {
+
+        .profile-details-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-header {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .profile-badges {
+            justify-content: center;
+        }
+
+        .profile-card {
+            padding: 20px;
+        }
+
+        .profile-name {
+            font-size: 23px;
+        }
+    }
+
+</style>
+
+<div class="profile-container">
+
+    <!-- PROFILE BANNER -->
+
+    <div class="department-banner">
+
+        <i class="fa-solid fa-user-circle"></i>
+
+        <div>
+            <h1>My Profile</h1>
+            <p>View and manage your HFMS account information.</p>
+        </div>
+
+    </div>
+
+    <!-- PROFILE CARD -->
+
+    <div class="profile-card">
+
+        <div class="profile-header">
+
+            <!-- AUTOMATIC PROFILE AVATAR -->
+
+            <div class="profile-avatar">
+
+                {{ profile_user.username|slice:":1"|upper }}
+
+            </div>
+
+            <div>
+
+                <h2 class="profile-name">
+
+                    {% if profile_user.first_name %}
+
+                        {{ profile_user.first_name }}
+                        {{ profile_user.last_name }}
+
+                    {% else %}
+
+                        {{ profile_user.username }}
+
+                    {% endif %}
+
+                </h2>
+
+                <p class="profile-email">
+
+                    {{ profile_user.email|default:"Email not provided" }}
+
+                </p>
+
+                <div class="profile-badges">
+
+                    <span class="profile-role">
+
+                        <i class="fa-solid fa-shield-halved"></i>
+
+                        {{ user_role }}
+
+                    </span>
+
+                    {% if profile_user.is_active %}
+
+                        <span class="status-active">
+
+                            <i class="fa-solid fa-circle-check"></i>
+
+                            Active
+
+                        </span>
+
+                    {% else %}
+
+                        <span class="status-inactive">
+
+                            <i class="fa-solid fa-circle-xmark"></i>
+
+                            Inactive
+
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <h2 class="profile-section-title">
+
+            Account Information
+
+        </h2>
+
+        <div class="profile-details-grid">
+
+            <!-- USERNAME -->
+
+            <div class="profile-detail">
+
+                <div class="profile-detail-icon">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+
+                <div>
+                    <p class="profile-detail-label">
+                        Username
+                    </p>
+
+                    <p class="profile-detail-value">
+                        {{ profile_user.username }}
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- FIRST NAME -->
+
+            <div class="profile-detail">
+
+                <div class="profile-detail-icon">
+                    <i class="fa-solid fa-id-card"></i>
+                </div>
+
+                <div>
+                    <p class="profile-detail-label">
+                        First Name
+                    </p>
+
+                    <p class="profile-detail-value">
+                        {{ profile_user.first_name|default:"Not provided" }}
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- LAST NAME -->
+
+            <div class="profile-detail">
+
+                <div class="profile-detail-icon">
+                    <i class="fa-solid fa-id-card"></i>
+                </div>
+
+                <div>
+                    <p class="profile-detail-label">
+                        Last Name
+                    </p>
+
+                    <p class="profile-detail-value">
+                        {{ profile_user.last_name|default:"Not provided" }}
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- EMAIL ADDRESS -->
+
+            <div class="profile-detail">
+
+                <div class="profile-detail-icon">
+                    <i class="fa-solid fa-envelope"></i>
+                </div>
+
+                <div>
+                    <p class="profile-detail-label">
+                        Email Address
+                    </p>
+
+                    <p class="profile-detail-value">
+                        {{ profile_user.email|default:"Not provided" }}
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- ACCOUNT ROLE -->
+
+            <div class="profile-detail">
+
+                <div class="profile-detail-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+
+                <div>
+                    <p class="profile-detail-label">
+                        Account Role
+                    </p>
+
+                    <p class="profile-detail-value">
+                        {{ user_role }}
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- ACCOUNT STATUS -->
+
+            <div class="profile-detail">
+
+                <div class="profile-detail-icon">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+
+                <div>
+                    <p class="profile-detail-label">
+                        Account Status
+                    </p>
+
+                    <p class="profile-detail-value">
+
+                        {% if profile_user.is_active %}
+                            Active
+                        {% else %}
+                            Inactive
+                        {% endif %}
+
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- DATE JOINED -->
+
+            <div class="profile-detail">
+
+                <div class="profile-detail-icon">
+                    <i class="fa-solid fa-calendar-days"></i>
+                </div>
+
+                <div>
+                    <p class="profile-detail-label">
+                        Date Joined
+                    </p>
+
+                    <p class="profile-detail-value">
+                        {{ profile_user.date_joined|date:"d M Y" }}
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- LAST LOGIN -->
+
+            <div class="profile-detail">
+
+                <div class="profile-detail-icon">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+
+                <div>
+                    <p class="profile-detail-label">
+                        Last Login
+                    </p>
+
+                    <p class="profile-detail-value">
+
+                        {% if profile_user.last_login %}
+
+                            {{ profile_user.last_login|date:"d M Y, h:i A" }}
+
+                        {% else %}
+
+                            Not available
+
+                        {% endif %}
+
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- PROFILE ACTIONS -->
+
+        <div class="profile-actions">
+
+            <a href="/settings/"
+               class="profile-action-button">
+
+                <i class="fa-solid fa-gear"></i>
+
+                Account Settings
+
+            </a>
+
+            <a href="/"
+               class="profile-action-button profile-secondary-button">
+
+                <i class="fa-solid fa-house"></i>
+
+                Back to Dashboard
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

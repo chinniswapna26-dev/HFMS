@@ -1,0 +1,811 @@
+{% extends "core/base.html" %}
+
+{% block title %}Room Allocations | HFMS{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .allocation-container {
+        max-width: 1500px;
+        margin: 0 auto;
+    }
+
+    /* BANNER */
+
+    .allocation-banner {
+        background: linear-gradient(120deg, #173f72, #2864a5);
+        color: white;
+        padding: 30px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        margin-bottom: 25px;
+    }
+
+    .allocation-banner i {
+        font-size: 45px;
+    }
+
+    .allocation-banner h1 {
+        margin: 0 0 10px;
+        font-size: 30px;
+    }
+
+    .allocation-banner p {
+        margin: 0;
+        font-size: 15px;
+    }
+
+    /* MAIN PANEL */
+
+    .allocation-panel {
+        background: white;
+        padding: 25px;
+        border-radius: 14px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    }
+
+    .allocation-heading {
+        color: #17365f;
+        margin: 0 0 10px;
+        font-size: 25px;
+    }
+
+    .allocation-subtitle {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 25px;
+    }
+
+    /* BUTTONS */
+
+    .allocation-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 25px;
+    }
+
+    .allocation-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 17px;
+        border-radius: 7px;
+        text-decoration: none;
+        color: white;
+        background: #1769c2;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .allocation-btn:hover {
+        background: #10539c;
+        color: white;
+    }
+
+    .allocation-btn-secondary {
+        background: #eef3f9;
+        color: #17365f;
+        border: 1px solid #d8e2ef;
+    }
+
+    .allocation-btn-secondary:hover {
+        background: #dfe9f5;
+        color: #17365f;
+    }
+
+    .allocation-btn-checkout {
+        background: #fff0f0;
+        color: #b42323;
+        border: 1px solid #f4d1d1;
+        padding: 8px 12px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .allocation-btn-checkout:hover {
+        background: #ffe1e1;
+        color: #b42323;
+    }
+
+    /* SEARCH AND FILTER PANEL */
+
+    .allocation-filter-panel {
+        background: #f8fbff;
+        border: 1px solid #dfe8f5;
+        padding: 22px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+    }
+
+    .allocation-filter-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 18px;
+        font-weight: 600;
+        color: #17365f;
+        margin-bottom: 20px;
+    }
+
+    .allocation-filter-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        gap: 18px;
+    }
+
+    .allocation-filter-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .allocation-filter-field label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #40536b;
+    }
+
+    .allocation-filter-field input,
+    .allocation-filter-field select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 13px;
+        border: 1px solid #d6e0ed;
+        border-radius: 8px;
+        font-size: 14px;
+        background: white;
+        color: #334155;
+        outline: none;
+    }
+
+    .allocation-filter-field input:focus,
+    .allocation-filter-field select:focus {
+        border-color: #1769c2;
+        box-shadow: 0 0 0 3px rgba(23, 105, 194, 0.1);
+    }
+
+    .allocation-filter-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .allocation-result-count {
+        color: #64748b;
+        font-size: 14px;
+        margin-top: 20px;
+    }
+
+    .allocation-result-count strong {
+        color: #1769c2;
+    }
+
+    /* ALLOCATION TABLE */
+
+    .allocation-table-wrapper {
+        overflow-x: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+    }
+
+    .allocation-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1150px;
+    }
+
+    .allocation-table th,
+    .allocation-table td {
+        padding: 15px 13px;
+        border-bottom: 1px solid #e2e8f0;
+        text-align: left;
+        font-size: 14px;
+    }
+
+    .allocation-table th {
+        background: #17365f;
+        color: white;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .allocation-table td {
+        color: #40536b;
+    }
+
+    .allocation-table tbody tr:hover {
+        background: #f7faff;
+    }
+
+    .allocation-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* STATUS BADGES */
+
+    .allocation-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .allocation-active {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .allocation-inactive {
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    /* EMPTY TABLE */
+
+    .allocation-empty {
+        text-align: center !important;
+        padding: 35px !important;
+        color: #64748b !important;
+        line-height: 1.8;
+    }
+
+    .allocation-empty a {
+        color: #1769c2;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    /* MESSAGES */
+
+    .allocation-message {
+        padding: 13px 16px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        background: #eaf4ff;
+        color: #174d83;
+    }
+
+    .allocation-message.success {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .allocation-message.error {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .allocation-message.warning {
+        background: #fff7df;
+        color: #805b0b;
+    }
+
+    /* RESPONSIVE DESIGN */
+
+    @media (max-width: 1000px) {
+
+        .allocation-filter-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+
+    }
+
+    @media (max-width: 700px) {
+
+        .allocation-filter-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .allocation-panel {
+            padding: 18px;
+        }
+
+        .allocation-banner {
+            padding: 22px;
+            gap: 15px;
+        }
+
+        .allocation-banner h1 {
+            font-size: 23px;
+        }
+
+        .allocation-banner i {
+            font-size: 32px;
+        }
+
+    }
+
+</style>
+
+
+<div class="allocation-container">
+
+    <!-- DEPARTMENT BANNER -->
+
+    <section class="allocation-banner">
+
+        <i class="fa-solid fa-bed"></i>
+
+        <div>
+
+            <h1>Room Allocations</h1>
+
+            <p>
+                Hostel &amp; Campus Facility Management System
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- MAIN PANEL -->
+
+    <section class="allocation-panel">
+
+        <h2 class="allocation-heading">
+
+            Manage Room Allocations
+
+        </h2>
+
+        <p class="allocation-subtitle">
+
+            View, search and manage student room allocations,
+            check-in and check-out details.
+
+        </p>
+
+
+        <!-- MESSAGES -->
+
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div class="allocation-message {{ message.tags }}">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+
+        <!-- MANAGEMENT BUTTONS -->
+
+        <div class="allocation-actions">
+
+            <a href="{% url 'add_allocation' %}"
+               class="allocation-btn">
+
+                <i class="fa-solid fa-plus"></i>
+
+                Allocate Room
+
+            </a>
+
+
+            <a href="{% url 'room_list' %}"
+               class="allocation-btn">
+
+                <i class="fa-solid fa-door-open"></i>
+
+                Room Availability
+
+            </a>
+
+
+            <a href="{% url 'hostel_dashboard' %}"
+               class="allocation-btn allocation-btn-secondary">
+
+                <i class="fa-solid fa-arrow-left"></i>
+
+                Back to Hostel
+
+            </a>
+
+        </div>
+
+
+        <!-- SEARCH AND FILTER PANEL -->
+
+        <div class="allocation-filter-panel">
+
+            <div class="allocation-filter-title">
+
+                <i class="fa-solid fa-filter"></i>
+
+                Search and Filter Allocations
+
+            </div>
+
+
+            <form method="GET"
+                  action="{% url 'allocation_list' %}">
+
+                <div class="allocation-filter-grid">
+
+
+                    <!-- SEARCH -->
+
+                    <div class="allocation-filter-field">
+
+                        <label for="allocationSearch">
+
+                            Search Allocations
+
+                        </label>
+
+                        <input
+                            type="text"
+                            id="allocationSearch"
+                            name="search"
+                            placeholder="Search student, ID or room number..."
+                            value="{{ search_query }}"
+                        >
+
+                    </div>
+
+
+                    <!-- BUILDING FILTER -->
+
+                    <div class="allocation-filter-field">
+
+                        <label for="buildingFilter">
+
+                            Hostel Building
+
+                        </label>
+
+                        <select
+                            name="building"
+                            id="buildingFilter">
+
+                            <option value="">
+
+                                All Buildings
+
+                            </option>
+
+                            {% for building in buildings %}
+
+                                <option value="{{ building.id }}"
+                                    {% if selected_building == building.id|stringformat:"s" %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ building.name }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- STATUS FILTER -->
+
+                    <div class="allocation-filter-field">
+
+                        <label for="statusFilter">
+
+                            Allocation Status
+
+                        </label>
+
+                        <select
+                            name="status"
+                            id="statusFilter">
+
+                            <option value="">
+
+                                All Statuses
+
+                            </option>
+
+
+                            <option value="active"
+                                {% if selected_status == "active" %}
+                                    selected
+                                {% endif %}>
+
+                                Active
+
+                            </option>
+
+
+                            <option value="checked_out"
+                                {% if selected_status == "checked_out" %}
+                                    selected
+                                {% endif %}>
+
+                                Checked Out
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- FILTER BUTTONS -->
+
+                <div class="allocation-filter-buttons">
+
+                    <button type="submit"
+                            class="allocation-btn">
+
+                        <i class="fa-solid fa-magnifying-glass"></i>
+
+                        Apply Filters
+
+                    </button>
+
+
+                    <a href="{% url 'allocation_list' %}"
+                       class="allocation-btn allocation-btn-secondary">
+
+                        <i class="fa-solid fa-rotate-left"></i>
+
+                        Clear Filters
+
+                    </a>
+
+                </div>
+
+            </form>
+
+
+            <!-- RESULT COUNT -->
+
+            <div class="allocation-result-count">
+
+                <i class="fa-solid fa-circle-info"></i>
+
+                Found
+
+                <strong>{{ filtered_count }}</strong>
+
+                allocation{{ filtered_count|pluralize }}.
+
+            </div>
+
+        </div>
+
+
+        <!-- ALLOCATION TABLE -->
+
+        <div class="allocation-table-wrapper">
+
+            <table class="allocation-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>No.</th>
+
+                        <th>Student ID</th>
+
+                        <th>Student Name</th>
+
+                        <th>Building</th>
+
+                        <th>Room Number</th>
+
+                        <th>Check-in</th>
+
+                        <th>Check-out</th>
+
+                        <th>Status</th>
+
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for allocation in allocations %}
+
+                        <tr>
+
+                            <td>
+
+                                {{ forloop.counter }}
+
+                            </td>
+
+
+                            <td>
+
+                                {{ allocation.student.student_id }}
+
+                            </td>
+
+
+                            <td>
+
+                                {{ allocation.student.full_name }}
+
+                            </td>
+
+
+                            <td>
+
+                                {{ allocation.room.building.name }}
+
+                            </td>
+
+
+                            <td>
+
+                                {{ allocation.room.room_number }}
+
+                            </td>
+
+
+                            <td>
+
+                                {{ allocation.check_in|date:"d M Y" }}
+
+                            </td>
+
+
+                            <td>
+
+                                {% if allocation.check_out %}
+
+                                    {{ allocation.check_out|date:"d M Y" }}
+
+                                {% else %}
+
+                                    Not set
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- STATUS -->
+
+                            <td>
+
+                                {% if allocation.active %}
+
+                                    <span class="allocation-status allocation-active">
+
+                                        <i class="fa-solid fa-circle-check"></i>
+
+                                        Active
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="allocation-status allocation-inactive">
+
+                                        <i class="fa-solid fa-circle-minus"></i>
+
+                                        Checked Out
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- CHECKOUT ACTION -->
+
+                            <td>
+
+    <a href="{% url 'allocation_detail' allocation.id %}"
+       class="allocation-btn"
+       style="padding: 8px 12px; font-size: 12px; white-space: nowrap; margin-bottom: 5px;">
+
+        <i class="fa-solid fa-eye"></i>
+        View Details
+
+    </a>
+
+
+
+                                {% if allocation.active %}
+
+                                    <a href="{% url 'checkout_student' allocation.id %}"
+                                       class="allocation-btn allocation-btn-checkout">
+
+                                        <i class="fa-solid fa-right-from-bracket"></i>
+
+                                        Check Out
+
+                                    </a>
+
+                                {% else %}
+
+                                    Completed
+
+                                {% endif %}
+
+                            </td>
+
+
+                        </tr>
+
+
+                    {% empty %}
+
+
+                        <tr>
+
+                            <td colspan="9"
+                                class="allocation-empty">
+
+                                {% if search_query or selected_building or selected_status %}
+
+                                    No allocations found matching your filters.
+
+                                    <br>
+
+                                    <a href="{% url 'allocation_list' %}">
+
+                                        Clear filters and view all allocations
+
+                                    </a>
+
+                                {% else %}
+
+                                    No room allocations found yet.
+
+                                    <br>
+
+                                    <a href="{% url 'add_allocation' %}">
+
+                                        Allocate your first room
+
+                                    </a>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

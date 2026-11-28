@@ -1,0 +1,513 @@
+{% extends "core/base.html" %}
+
+{% block title %}Account Settings | HFMS{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .settings-container {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .settings-card {
+        background: white;
+        padding: 30px;
+        border-radius: 13px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    }
+
+    .settings-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #17365f;
+        font-size: 22px;
+        margin-bottom: 12px;
+    }
+
+    .settings-description {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.6;
+        margin-bottom: 25px;
+    }
+
+    .settings-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .settings-field {
+        margin-bottom: 20px;
+    }
+
+    .settings-field label {
+        display: block;
+        font-weight: bold;
+        font-size: 14px;
+        color: #17365f;
+        margin-bottom: 8px;
+    }
+
+    .settings-field input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        font-size: 14px;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+    .settings-field input:focus {
+        border-color: #1769c2;
+        box-shadow: 0 0 0 3px #e0edff;
+    }
+
+    .settings-field input[readonly] {
+        background: #f1f5f9;
+        color: #64748b;
+        cursor: not-allowed;
+    }
+
+    .settings-field small {
+        display: block;
+        color: #64748b;
+        font-size: 12px;
+        margin-top: 7px;
+    }
+
+    .settings-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        background: #17365f;
+        color: white;
+        border: none;
+        border-radius: 7px;
+        padding: 12px 22px;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .settings-button:hover {
+        background: #2c5d99;
+    }
+
+    .settings-secondary {
+        background: #e0edff;
+        color: #17365f;
+    }
+
+    .settings-secondary:hover {
+        background: #cbdff8;
+    }
+
+    .settings-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .settings-message {
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 7px;
+        background: #e0edff;
+        color: #17365f;
+    }
+
+    .settings-message.success {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .settings-message.error {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .settings-password-info {
+        background: #eff6ff;
+        border-left: 4px solid #1769c2;
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 25px;
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .settings-password-info ul {
+        padding-left: 22px;
+        margin-top: 8px;
+    }
+
+    .settings-show-password {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 25px;
+        color: #475569;
+        font-size: 14px;
+    }
+
+    @media (max-width: 700px) {
+
+        .settings-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .settings-card {
+            padding: 20px;
+        }
+
+    }
+
+</style>
+
+<div class="settings-container">
+
+    <!-- SETTINGS BANNER -->
+
+    <div class="department-banner">
+
+        <i class="fa-solid fa-gear"></i>
+
+        <div>
+
+            <h1>Account Settings</h1>
+
+            <p>
+                Manage your personal information and account security.
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- SUCCESS AND ERROR MESSAGES -->
+
+    {% for message in messages %}
+
+        <div class="settings-message {{ message.tags }}">
+
+            {{ message }}
+
+        </div>
+
+    {% endfor %}
+
+    <!-- EDIT PROFILE SECTION -->
+
+    <div class="settings-card">
+
+        <h2 class="settings-heading">
+
+            <i class="fa-solid fa-user-pen"></i>
+
+            Edit Profile
+
+        </h2>
+
+        <p class="settings-description">
+
+            Update your personal information associated
+            with your HFMS account.
+
+        </p>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <input type="hidden"
+                   name="action"
+                   value="update_profile">
+
+            <div class="settings-grid">
+
+                <!-- USERNAME -->
+
+                <div class="settings-field">
+
+                    <label for="username">
+                        Username
+                    </label>
+
+                    <input type="text"
+                           id="username"
+                           value="{{ request.user.username }}"
+                           readonly>
+
+                    <small>
+                        Username cannot be changed here.
+                    </small>
+
+                </div>
+
+                <!-- ACCOUNT ROLE -->
+
+                <div class="settings-field">
+
+                    <label for="account_role">
+                        Account Role
+                    </label>
+
+                    <input type="text"
+                           id="account_role"
+                           value="{% if request.user.is_superuser %}Admin{% else %}{{ request.user.profile.role|default:'Unassigned' }}{% endif %}"
+                           readonly>
+
+                    <small>
+                        Your assigned account role.
+                    </small>
+
+                </div>
+
+                <!-- FIRST NAME -->
+
+                <div class="settings-field">
+
+                    <label for="first_name">
+                        First Name
+                    </label>
+
+                    <input type="text"
+                           id="first_name"
+                           name="first_name"
+                           value="{{ request.user.first_name }}"
+                           placeholder="Enter first name"
+                           maxlength="150">
+
+                </div>
+
+                <!-- LAST NAME -->
+
+                <div class="settings-field">
+
+                    <label for="last_name">
+                        Last Name
+                    </label>
+
+                    <input type="text"
+                           id="last_name"
+                           name="last_name"
+                           value="{{ request.user.last_name }}"
+                           placeholder="Enter last name"
+                           maxlength="150">
+
+                </div>
+
+            </div>
+
+            <!-- EMAIL ADDRESS -->
+
+            <div class="settings-field">
+
+                <label for="email">
+                    Email Address
+                </label>
+
+                <input type="email"
+                       id="email"
+                       name="email"
+                       value="{{ request.user.email }}"
+                       placeholder="Enter email address"
+                       maxlength="254">
+
+            </div>
+
+            <button type="submit"
+                    class="settings-button">
+
+                <i class="fa-solid fa-floppy-disk"></i>
+
+                Save Changes
+
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- CHANGE PASSWORD SECTION -->
+
+    <div class="settings-card">
+
+        <h2 class="settings-heading">
+
+            <i class="fa-solid fa-lock"></i>
+
+            Change Password
+
+        </h2>
+
+        <p class="settings-description">
+
+            Update your password to keep your account secure.
+
+        </p>
+
+        <div class="settings-password-info">
+
+            <strong>Password Recommendations:</strong>
+
+            <ul>
+
+                <li>Use at least 8 characters.</li>
+
+                <li>Use uppercase and lowercase letters.</li>
+
+                <li>Include numbers and special characters.</li>
+
+                <li>Avoid common or easily guessed passwords.</li>
+
+            </ul>
+
+        </div>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <input type="hidden"
+                   name="action"
+                   value="change_password">
+
+            <!-- CURRENT PASSWORD -->
+
+            <div class="settings-field">
+
+                <label for="current_password">
+                    Current Password
+                </label>
+
+                <input type="password"
+                       id="current_password"
+                       name="current_password"
+                       placeholder="Enter current password"
+                       autocomplete="current-password"
+                       required>
+
+            </div>
+
+            <!-- NEW PASSWORD -->
+
+            <div class="settings-field">
+
+                <label for="new_password">
+                    New Password
+                </label>
+
+                <input type="password"
+                       id="new_password"
+                       name="new_password"
+                       placeholder="Enter new password"
+                       autocomplete="new-password"
+                       required>
+
+            </div>
+
+            <!-- CONFIRM PASSWORD -->
+
+            <div class="settings-field">
+
+                <label for="confirm_password">
+                    Confirm New Password
+                </label>
+
+                <input type="password"
+                       id="confirm_password"
+                       name="confirm_password"
+                       placeholder="Confirm new password"
+                       autocomplete="new-password"
+                       required>
+
+            </div>
+
+            <!-- SHOW PASSWORD -->
+
+            <div class="settings-show-password">
+
+                <input type="checkbox"
+                       id="show_settings_password"
+                       onchange="toggleSettingsPasswords(this)">
+
+                <label for="show_settings_password">
+
+                    Show Passwords
+
+                </label>
+
+            </div>
+
+            <button type="submit"
+                    class="settings-button">
+
+                <i class="fa-solid fa-key"></i>
+
+                Change Password
+
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- NAVIGATION BUTTONS -->
+
+    <div class="settings-actions">
+
+        <a href="{% url 'profile' %}"
+           class="settings-button">
+
+            <i class="fa-solid fa-user"></i>
+
+            View Profile
+
+        </a>
+
+        <a href="{% url 'dashboard' %}"
+           class="settings-button settings-secondary">
+
+            <i class="fa-solid fa-house"></i>
+
+            Back to Dashboard
+
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+
+    function toggleSettingsPasswords(checkbox) {
+
+        const type = checkbox.checked
+            ? "text"
+            : "password";
+
+        document.getElementById(
+            "current_password"
+        ).type = type;
+
+        document.getElementById(
+            "new_password"
+        ).type = type;
+
+        document.getElementById(
+            "confirm_password"
+        ).type = type;
+
+    }
+
+</script>
+
+{% endblock %}

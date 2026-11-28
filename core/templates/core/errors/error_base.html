@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}HFMS{% endblock %}
+    </title>
+
+    <style>
+
+        * {
+            box-sizing:border-box;
+        }
+
+        body {
+            margin:0;
+            font-family:Arial,sans-serif;
+            background:#f1f5f9;
+            color:#334155;
+        }
+
+        header {
+            background:#17365f;
+            color:white;
+            padding:22px;
+            text-align:center;
+        }
+
+        header h2 {
+            margin:0 0 8px;
+        }
+
+        main {
+            min-height:75vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            padding:30px 15px;
+        }
+
+        .error-card {
+            background:white;
+            width:100%;
+            max-width:650px;
+            padding:40px;
+            text-align:center;
+            border-radius:18px;
+            box-shadow:0 8px 30px rgba(0,0,0,0.08);
+        }
+
+        .error-code {
+            font-size:100px;
+            font-weight:800;
+            color:#17365f;
+            margin:10px 0;
+        }
+
+        .error-icon {
+            font-size:55px;
+        }
+
+        h1 {
+            color:#17365f;
+            margin:10px 0 20px;
+        }
+
+        p {
+            line-height:1.8;
+        }
+
+        .notice {
+            background:#eff6ff;
+            border-radius:8px;
+            padding:16px;
+            margin:20px 0;
+        }
+
+        .btn {
+            display:inline-block;
+            background:#17365f;
+            color:white;
+            padding:13px 22px;
+            text-decoration:none;
+            border-radius:8px;
+            margin:6px;
+            font-weight:600;
+        }
+
+        .btn:hover {
+            background:#2864a5;
+        }
+
+        .btn-secondary {
+            background:#e2e8f0;
+            color:#17365f;
+        }
+
+        .btn-secondary:hover {
+            background:#cbd5e1;
+        }
+
+        .search-input {
+            width:100%;
+            padding:14px;
+            border:1px solid #cbd5e1;
+            border-radius:8px;
+            font-size:16px;
+            margin:15px 0;
+        }
+
+        .search-link {
+            display:block;
+            background:#f1f5f9;
+            color:#17365f;
+            padding:12px;
+            margin:8px 0;
+            border-radius:7px;
+            text-decoration:none;
+        }
+
+        .search-link:hover {
+            background:#dbeafe;
+        }
+
+        footer {
+            background:#17365f;
+            color:white;
+            padding:20px;
+            text-align:center;
+            line-height:1.7;
+        }
+
+        footer a {
+            color:white;
+            margin:8px;
+        }
+
+        @media(max-width:600px) {
+
+            .error-card {
+                padding:24px 16px;
+            }
+
+            .error-code {
+                font-size:75px;
+            }
+
+            h1 {
+                font-size:25px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+
+        <h2>HFMS</h2>
+
+        Hostel and Campus Facility Management System
+
+    </header>
+
+    <main>
+
+        <div class="error-card">
+
+            {% block content %}
+            {% endblock %}
+
+        </div>
+
+    </main>
+
+    <footer>
+
+        <a href="{% url 'landing_page' %}">
+            Home
+        </a>
+
+        <a href="{% url 'privacy_policy' %}">
+            Privacy Policy
+        </a>
+
+        <a href="{% url 'terms_conditions' %}">
+            Terms and Conditions
+        </a>
+
+        <p>HFMS | Campus Facility Management</p>
+
+    </footer>
+
+</body>
+
+</html>

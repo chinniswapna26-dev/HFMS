@@ -1,0 +1,983 @@
+{% extends "core/base.html" %}
+
+{% block title %}Mess Dashboard | HFMS{% endblock %}
+
+{% block content %}
+
+<style>
+    .student-mess-layout {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr;
+        gap: 22px;
+        align-items: start;
+    }
+
+    .student-mess-layout > section {
+        min-width: 0;
+    }
+
+    .student-menu-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 15px;
+        margin: 25px 0;
+    }
+
+    .student-menu-card {
+        border: 1px solid #dbe5f1;
+        border-radius: 12px;
+        padding: 18px;
+    }
+
+    .breakfast-card {
+        background: #fffbeb;
+        border-color: #fde68a;
+    }
+
+    .lunch-card {
+        background: #f0fdf4;
+        border-color: #bbf7d0;
+    }
+
+    .dinner-card {
+        background: #f5f3ff;
+        border-color: #ddd6fe;
+    }
+
+    .student-menu-card h3 {
+        color: #17365f;
+        margin: 15px 0;
+        font-size: 18px;
+    }
+
+    .student-menu-card p {
+        color: #475569;
+        line-height: 1.8;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+        font-size: 14px;
+    }
+
+    .meal-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+    }
+
+    .breakfast-icon {
+        background: #fef3c7;
+        color: #d97706;
+    }
+
+    .lunch-icon {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .dinner-icon {
+        background: #ede9fe;
+        color: #7c3aed;
+    }
+
+    .menu-date {
+        color: #64748b;
+        margin-top: 18px;
+        font-size: 14px;
+    }
+
+    .feedback-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #17365f;
+        margin-bottom: 12px;
+    }
+
+    .feedback-heading i {
+        color: #2563b8;
+    }
+
+    .feedback-description {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.7;
+        margin-bottom: 22px;
+    }
+
+    .feedback-form label {
+        display: block;
+        color: #17365f;
+        font-weight: 600;
+        margin-bottom: 10px;
+        font-size: 14px;
+    }
+
+    .required-mark {
+        color: #dc2626;
+    }
+
+    .star-rating {
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-bottom: 25px;
+    }
+
+    .star-rating input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+    }
+
+    .star-rating label {
+        cursor: pointer;
+        font-size: 32px;
+        color: #cbd5e1;
+        margin: 0;
+        transition: color 0.2s, transform 0.2s;
+    }
+
+    .star-rating input:checked ~ label,
+    .star-rating label:hover,
+    .star-rating label:hover ~ label {
+        color: #f5b301;
+    }
+
+    .star-rating input:focus-visible + label {
+        outline: 2px solid #2563b8;
+        outline-offset: 4px;
+        border-radius: 4px;
+    }
+
+    .star-rating label:hover {
+        transform: scale(1.1);
+    }
+
+    .feedback-form textarea {
+        width: 100%;
+        min-height: 125px;
+        padding: 13px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 14px;
+        font-family: inherit;
+        resize: vertical;
+        box-sizing: border-box;
+        outline: none;
+        margin-bottom: 18px;
+    }
+
+    .feedback-form textarea:focus {
+        border-color: #2563b8;
+        box-shadow: 0 0 0 3px rgba(37, 99, 184, 0.1);
+    }
+
+    .feedback-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background: #2563b8;
+        color: white !important;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none !important;
+        transition: background 0.2s;
+    }
+
+    .feedback-button:hover {
+        background: #17365f;
+    }
+
+    .feedback-history {
+        margin-top: 24px;
+    }
+
+    .feedback-history-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 15px;
+    }
+
+    .feedback-count-badge {
+        background: #e8f1ff;
+        color: #2563b8;
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .feedback-table-wrapper {
+        overflow-x: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        margin-top: 20px;
+    }
+
+    .feedback-history-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .feedback-history-table th {
+        background: #edf3fa;
+        color: #17365f;
+        padding: 15px;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    .feedback-history-table td {
+        padding: 16px 15px;
+        border-bottom: 1px solid #e2e8f0;
+        color: #475569;
+        font-size: 14px;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+    .feedback-history-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .feedback-history-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .display-stars {
+        color: #f5b301;
+        font-size: 18px;
+        white-space: nowrap;
+    }
+
+    .rating-number {
+        color: #64748b;
+        font-size: 12px;
+        margin-left: 5px;
+    }
+
+    .empty-feedback {
+        text-align: center;
+        padding: 30px 15px;
+        color: #64748b;
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 10px;
+        margin-top: 20px;
+    }
+
+    .empty-feedback i {
+        font-size: 35px;
+        color: #94a3b8;
+        margin-bottom: 12px;
+    }
+
+    .empty-feedback h3 {
+        color: #17365f;
+        margin-bottom: 8px;
+    }
+
+    .student-warning {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        color: #92400e;
+        border-radius: 8px;
+        padding: 15px;
+        line-height: 1.7;
+        font-size: 14px;
+    }
+
+    .mess-message {
+        padding: 14px 18px;
+        margin-bottom: 18px;
+        border-radius: 8px;
+        background: #e8f1ff;
+        color: #17365f;
+        border: 1px solid #bfdbfe;
+    }
+
+    .mess-message.success {
+        background: #dcfce7;
+        color: #166534;
+        border-color: #bbf7d0;
+    }
+
+    .mess-message.error {
+        background: #fee2e2;
+        color: #991b1b;
+        border-color: #fecaca;
+    }
+
+    @media (max-width: 1200px) {
+        .student-mess-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 750px) {
+        .student-menu-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .feedback-button {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+
+</style>
+
+
+<!-- DEPARTMENT BANNER -->
+
+<section class="department-banner">
+
+    <i class="fa-solid fa-utensils"></i>
+
+    <div>
+        <h1>Mess &amp; Dining</h1>
+
+        <p>
+            Hostel &amp; Campus Facility Management System
+        </p>
+    </div>
+
+</section>
+
+
+<!-- SUCCESS AND ERROR MESSAGES -->
+
+{% if messages %}
+
+    {% for message in messages %}
+
+        <div class="mess-message {{ message.tags }}">
+            {{ message }}
+        </div>
+
+    {% endfor %}
+
+{% endif %}
+
+
+{% if is_student %}
+
+
+<!-- STUDENT MESS DASHBOARD -->
+
+<div class="student-mess-layout">
+
+
+    <!-- TODAY'S MENU -->
+
+    <section class="content-panel">
+
+        <h2>Today's Mess Menu</h2>
+
+        <p class="subtitle">
+            Welcome, {{ student.full_name|default:user.username }}!
+            View your daily meals and dining information.
+        </p>
+
+        <p class="menu-date">
+
+            <i class="fa-solid fa-calendar-days"></i>
+
+            {{ today|date:"l, d F Y" }}
+
+        </p>
+
+
+        <div class="student-menu-grid">
+
+
+            <!-- BREAKFAST -->
+
+            <div class="student-menu-card breakfast-card">
+
+                <div class="meal-icon breakfast-icon">
+
+                    <i class="fa-solid fa-mug-hot"></i>
+
+                </div>
+
+                <h3>Breakfast</h3>
+
+                {% for menu in breakfast_menus %}
+
+                    <p>{{ menu.menu_items }}</p>
+
+                {% empty %}
+
+                    <p>No breakfast menu published for today.</p>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- LUNCH -->
+
+            <div class="student-menu-card lunch-card">
+
+                <div class="meal-icon lunch-icon">
+
+                    <i class="fa-solid fa-sun"></i>
+
+                </div>
+
+                <h3>Lunch</h3>
+
+                {% for menu in lunch_menus %}
+
+                    <p>{{ menu.menu_items }}</p>
+
+                {% empty %}
+
+                    <p>No lunch menu published for today.</p>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- DINNER -->
+
+            <div class="student-menu-card dinner-card">
+
+                <div class="meal-icon dinner-icon">
+
+                    <i class="fa-solid fa-moon"></i>
+
+                </div>
+
+                <h3>Dinner</h3>
+
+                {% for menu in dinner_menus %}
+
+                    <p>{{ menu.menu_items }}</p>
+
+                {% empty %}
+
+                    <p>No dinner menu published for today.</p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <div class="quick-links">
+
+            <a href="{% url 'menu_list' %}">
+
+                <i class="fa-solid fa-utensils"></i>
+
+                View Full Mess Menu
+
+            </a>
+
+            <a href="/">
+
+                <i class="fa-solid fa-arrow-left"></i>
+
+                Back to Main Dashboard
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- GIVE FEEDBACK -->
+
+    <section class="content-panel" id="give-feedback">
+
+        <h2 class="feedback-heading">
+
+            <i class="fa-solid fa-comment-dots"></i>
+
+            Give Feedback
+
+        </h2>
+
+        <p class="feedback-description">
+
+            Share your feedback about the mess food,
+            menu quality and dining services.
+
+        </p>
+
+
+        {% if student %}
+
+        <form method="POST"
+              action="{% url 'add_feedback' %}"
+              class="feedback-form">
+
+            {% csrf_token %}
+
+
+            <!-- STAR RATING -->
+
+            <label>
+
+                Rating
+
+                <span class="required-mark">*</span>
+
+            </label>
+
+            <div class="star-rating"
+                 role="group"
+                 aria-label="Meal rating">
+
+
+                <input type="radio"
+                       name="rating"
+                       id="star5"
+                       value="5"
+                       required>
+
+                <label for="star5"
+                       title="Excellent"
+                       aria-label="5 stars">
+
+                    <i class="fa-solid fa-star"></i>
+
+                </label>
+
+
+                <input type="radio"
+                       name="rating"
+                       id="star4"
+                       value="4">
+
+                <label for="star4"
+                       title="Very Good"
+                       aria-label="4 stars">
+
+                    <i class="fa-solid fa-star"></i>
+
+                </label>
+
+
+                <input type="radio"
+                       name="rating"
+                       id="star3"
+                       value="3">
+
+                <label for="star3"
+                       title="Good"
+                       aria-label="3 stars">
+
+                    <i class="fa-solid fa-star"></i>
+
+                </label>
+
+
+                <input type="radio"
+                       name="rating"
+                       id="star2"
+                       value="2">
+
+                <label for="star2"
+                       title="Fair"
+                       aria-label="2 stars">
+
+                    <i class="fa-solid fa-star"></i>
+
+                </label>
+
+
+                <input type="radio"
+                       name="rating"
+                       id="star1"
+                       value="1">
+
+                <label for="star1"
+                       title="Poor"
+                       aria-label="1 star">
+
+                    <i class="fa-solid fa-star"></i>
+
+                </label>
+
+            </div>
+
+
+            <!-- COMMENTS -->
+
+            <label for="feedback-comments">
+
+                Comments
+
+                <span class="required-mark">*</span>
+
+            </label>
+
+            <textarea
+                id="feedback-comments"
+                name="comments"
+                placeholder="Write your feedback about the food, menu or service..."
+                required></textarea>
+
+
+            <!-- SUBMIT BUTTON -->
+
+            <button type="submit"
+                    class="feedback-button">
+
+                <i class="fa-solid fa-paper-plane"></i>
+
+                Submit Feedback
+
+            </button>
+
+        </form>
+
+        {% else %}
+
+        <div class="student-warning">
+
+            <i class="fa-solid fa-circle-exclamation"></i>
+
+            Your account is not linked to a student record.
+
+            Please contact the administrator before
+            submitting feedback.
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+
+<!-- STUDENT FEEDBACK HISTORY -->
+
+<section class="content-panel feedback-history">
+
+    <div class="feedback-history-header">
+
+        <h2 class="feedback-heading">
+
+            <i class="fa-solid fa-comments"></i>
+
+            My Feedback
+
+        </h2>
+
+        <span class="feedback-count-badge">
+
+            Total Feedback: {{ feedback_count }}
+
+        </span>
+
+    </div>
+
+    <p class="feedback-description">
+
+        View your previous mess feedback submissions.
+
+    </p>
+
+
+    {% if recent_feedback %}
+
+    <div class="feedback-table-wrapper">
+
+        <table class="feedback-history-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Date</th>
+
+                    <th>Rating</th>
+
+                    <th>Comments</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for item in recent_feedback %}
+
+                <tr>
+
+                    <td>
+
+                        {{ item.created_at|date:"d M Y" }}
+
+                    </td>
+
+                    <td>
+
+                        <span class="display-stars">
+
+                            {% for number in "12345" %}
+
+                                {% if forloop.counter <= item.rating %}
+
+                                    <i class="fa-solid fa-star"></i>
+
+                                {% else %}
+
+                                    <i class="fa-regular fa-star"></i>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                        </span>
+
+                        <span class="rating-number">
+
+                            {{ item.rating }}/5
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        {{ item.comments|linebreaksbr }}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-feedback">
+
+        <i class="fa-regular fa-comments"></i>
+
+        <h3>No Feedback Yet</h3>
+
+        <p>
+
+            Your submitted feedback will appear here.
+
+        </p>
+
+    </div>
+
+    {% endif %}
+
+
+    <div class="quick-links">
+
+        <a href="{% url 'feedback_list' %}">
+
+            <i class="fa-solid fa-clock-rotate-left"></i>
+
+            View All My Feedback
+
+        </a>
+
+    </div>
+
+</section>
+
+
+{% else %}
+
+
+<!-- ADMIN AND STAFF DASHBOARD -->
+
+<section class="content-panel">
+
+    <h2>Mess Dashboard</h2>
+
+    <p class="subtitle">
+
+        Overview of dining and meal records.
+
+    </p>
+
+
+    <div class="stats-grid">
+
+
+        <!-- MENU RECORDS -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+
+                <i class="fa-solid fa-utensils"></i>
+
+            </div>
+
+            <div>
+
+                <h3>Menu Records</h3>
+
+                <strong>{{ menu_count }}</strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- MEAL RECORDS -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon"
+                 style="background:#dcfce7; color:#15945b;">
+
+                <i class="fa-solid fa-clipboard-list"></i>
+
+            </div>
+
+            <div>
+
+                <h3>Meal Records</h3>
+
+                <strong style="color:#15803d;">
+
+                    {{ meal_count }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- STUDENT FEEDBACK -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon"
+                 style="background:#ede9fe; color:#7c3aed;">
+
+                <i class="fa-solid fa-comment-dots"></i>
+
+            </div>
+
+            <div>
+
+                <h3>Student Feedback</h3>
+
+                <strong style="color:#6d28d9;">
+
+                    {{ feedback_count }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- MANAGEMENT LINKS -->
+
+    <div class="quick-links">
+
+        <a href="/">
+
+            <i class="fa-solid fa-arrow-left"></i>
+
+            Back to Main Dashboard
+
+        </a>
+
+
+        <a href="{% url 'menu_list' %}">
+
+            <i class="fa-solid fa-utensils"></i>
+
+            {% if user.is_superuser or user.profile.role == "Admin" %}
+
+                Manage Menus
+
+            {% else %}
+
+                View Mess Menu
+
+            {% endif %}
+
+        </a>
+
+
+        <a href="{% url 'meal_records' %}">
+
+            <i class="fa-solid fa-clipboard-list"></i>
+
+            Manage Meal Records
+
+        </a>
+
+
+        <a href="{% url 'feedback_list' %}">
+
+            <i class="fa-solid fa-comments"></i>
+
+            {% if user.is_superuser or user.profile.role == "Admin" %}
+
+                Manage Student Feedback
+
+            {% else %}
+
+                View Student Feedback
+
+            {% endif %}
+
+        </a>
+
+
+        {% if user.is_superuser %}
+
+        <a href="/admin/">
+
+            <i class="fa-solid fa-gear"></i>
+
+            Manage Records in Admin
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endif %}
+
+{% endblock %}

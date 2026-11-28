@@ -1,0 +1,190 @@
+{% extends "core/legal_base.html" %}
+
+{% block title %}Privacy Policy | HFMS{% endblock %}
+
+{% block content %}
+
+<section class="legal-banner">
+
+    <h1>Privacy Policy</h1>
+
+    <p>Hostel and Campus Facility Management System</p>
+
+    <p>Policy Version: 1.0</p>
+
+</section>
+
+<section class="legal-content">
+
+    <div class="legal-notice">
+        HFMS is an academic capstone application designed
+        with reference to India's Digital Personal Data
+        Protection Act, 2023 and GDPR privacy principles.
+        This policy describes the academic implementation.
+    </div>
+
+    <h2>1. Introduction</h2>
+
+    <p>
+        HFMS processes information to support hostel,
+        mess, security and maintenance operations.
+        Personal information should only be used for
+        authorized campus management purposes.
+    </p>
+
+    <h2>2. Information We Collect</h2>
+
+    <ul>
+        <li>Name, username and email address.</li>
+        <li>Student identification, course and contact details.</li>
+        <li>Hostel room and allocation information.</li>
+        <li>Mess attendance and feedback.</li>
+        <li>Visitor information and security records.</li>
+        <li>Maintenance complaints and service status.</li>
+        <li>Account activity and audit records.</li>
+    </ul>
+
+    <h2>3. Purpose of Data Collection</h2>
+
+    <ul>
+        <li>Account authentication and access management.</li>
+        <li>Hostel room allocation and occupancy management.</li>
+        <li>Mess attendance and service improvement.</li>
+        <li>Campus security and visitor management.</li>
+        <li>Maintenance complaint resolution.</li>
+        <li>System accountability and security monitoring.</li>
+    </ul>
+
+    <h2>4. Data Processing and Protection</h2>
+
+    <p>
+        HFMS uses role-based permissions, password hashing,
+        CSRF protection and user-specific record access
+        to reduce unauthorized disclosure and modification.
+    </p>
+
+    <p>
+        Staff access is restricted according to assigned
+        departments. Students are restricted to their own
+        protected personal records.
+    </p>
+
+    <h2>5. Data Storage and Retention</h2>
+
+    <p>
+        Information is stored in the application database.
+        Records should be retained only for necessary
+        operational, academic, security and legal purposes.
+    </p>
+
+    <p>
+        The academic demonstration currently has no automated
+        retention or deletion schedule. A formal retention
+        period must be approved before institutional use.
+    </p>
+
+    <h2>6. Data Sharing</h2>
+
+    <p>
+        Access to personal records is limited to authorized
+        users. Password reset emails are processed through
+        the configured transactional email provider.
+        Personal information must not be sold or used for
+        unauthorized advertising.
+    </p>
+
+    <h2>7. Your Privacy Rights</h2>
+
+    <ul>
+        <li>Request access to your personal information.</li>
+        <li>Request correction of inaccurate information.</li>
+        <li>Request deletion of eligible personal records.</li>
+        <li>Withdraw optional consent.</li>
+        <li>Raise a privacy-related grievance.</li>
+    </ul>
+
+    <p>
+        Requests may require identity verification and review
+        of applicable record retention obligations.
+    </p>
+
+    <h2>8. Cookies and Preferences</h2>
+
+    <p>
+        Essential cookies support authentication and security.
+        Optional analytics and marketing preferences are
+        disabled by default.
+        HFMS currently does not use optional analytics or
+        marketing trackers.
+    </p>
+
+    <h2>9. Grievance Redressal</h2>
+
+    <p>
+        Privacy concerns may be raised with the authorized
+        HFMS project administrator through the academic
+        project evaluation or campus administration channel.
+    </p>
+
+    <p>
+        An official institutional Data Protection Officer
+        has not been designated for this academic prototype.
+    </p>
+
+    
+
+    <!-- HFMS PRIVACY RIGHTS PORTAL -->
+
+    <div style="
+        background:#eff6ff;
+        border-left:4px solid #2563eb;
+        padding:18px;
+        margin:20px 0;
+        border-radius:8px;
+    ">
+
+        <h3>Personal Data Rights and Grievance Portal</h3>
+
+        <p>
+            Registered users can access their personal
+            information, request corrections, submit
+            erasure requests and raise privacy grievances
+            through the HFMS portal.
+        </p>
+
+        <p>
+            Users must log in to submit and track requests.
+            Authorized administrators review the requests.
+        </p>
+
+        <a href="{% url 'privacy_dashboard' %}"
+           style="
+               display:inline-block;
+               background:#1769c2;
+               color:white;
+               padding:12px 18px;
+               border-radius:7px;
+               text-decoration:none;
+           ">
+
+            Open Personal Data Rights Portal
+
+        </a>
+
+    </div>
+
+<h2>10. Policy Updates</h2>
+
+    <p>
+        This policy may be updated when the application,
+        data processing activities or approved institutional
+        requirements change.
+    </p>
+
+    <a href="{% url 'landing_page' %}" class="legal-btn">
+        Back to Home
+    </a>
+
+</section>
+
+{% endblock %}

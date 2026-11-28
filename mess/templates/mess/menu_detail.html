@@ -1,0 +1,471 @@
+{% extends "core/base.html" %}
+
+{% block title %}Mess Menu Details - HFMS{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .menu-detail-wrapper {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .menu-detail-banner {
+        background: linear-gradient(135deg, #17365f, #2563b8);
+        color: white;
+        padding: 28px;
+        border-radius: 14px;
+        margin-bottom: 25px;
+    }
+
+    .menu-detail-banner h2 {
+        font-size: 27px;
+        margin-bottom: 10px;
+    }
+
+    .menu-detail-banner p {
+        color: #e1eaff;
+        line-height: 1.6;
+    }
+
+    .menu-detail-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 25px;
+        margin-bottom: 25px;
+    }
+
+    .menu-detail-card h3 {
+        color: #17365f;
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
+
+    .menu-detail-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .menu-detail-item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 18px;
+        overflow-wrap: anywhere;
+    }
+
+    .menu-detail-label {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+
+    .menu-detail-value {
+        color: #17365f;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .menu-meal-banner {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        background: #e8f1ff;
+        padding: 22px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+    }
+
+    .menu-meal-icon {
+        width: 65px;
+        height: 65px;
+        flex-shrink: 0;
+        background: white;
+        color: #2563b8;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+    }
+
+    .menu-meal-banner h3 {
+        margin: 0 0 8px;
+        color: #17365f;
+    }
+
+    .menu-meal-banner p {
+        color: #64748b;
+        margin: 0;
+    }
+
+    .menu-food-items {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        padding: 22px;
+        border-radius: 10px;
+        color: #334155;
+        font-size: 16px;
+        line-height: 1.9;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .menu-today-badge {
+        display: inline-block;
+        background: #dcfce7;
+        color: #166534;
+        padding: 8px 13px;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .menu-other-badge {
+        display: inline-block;
+        background: #e2e8f0;
+        color: #475569;
+        padding: 8px 13px;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .menu-detail-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 25px;
+    }
+
+    .menu-detail-actions form {
+        margin: 0;
+    }
+
+    .menu-detail-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: #2563b8;
+        color: white !important;
+        padding: 11px 17px;
+        border-radius: 8px;
+        text-decoration: none !important;
+        font-size: 14px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+    }
+
+    .menu-detail-btn:hover {
+        background: #17365f;
+    }
+
+    .menu-detail-btn.secondary {
+        background: #e8eef6;
+        color: #17365f !important;
+    }
+
+    .menu-detail-btn.danger {
+        background: #dc2626;
+    }
+
+    .menu-detail-btn.danger:hover {
+        background: #b91c1c;
+    }
+
+    .menu-detail-notice {
+        background: #e8f1ff;
+        color: #174d83;
+        padding: 16px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 900px) {
+
+        .menu-detail-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+    }
+
+    @media (max-width: 600px) {
+
+        .menu-detail-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .menu-detail-card {
+            padding: 18px;
+        }
+
+        .menu-detail-banner {
+            padding: 22px;
+        }
+
+    }
+
+</style>
+
+
+<div class="menu-detail-wrapper">
+
+    <!-- PAGE BANNER -->
+
+    <div class="menu-detail-banner">
+
+        <h2>
+            <i class="fa-solid fa-utensils"></i>
+            Mess Menu Details
+        </h2>
+
+        <p>
+            View meal information, scheduled date
+            and food items provided by the hostel mess.
+        </p>
+
+    </div>
+
+
+    <!-- MEAL TYPE BANNER -->
+
+    <div class="menu-meal-banner">
+
+        <div class="menu-meal-icon">
+
+            {% if menu.meal_type|lower == "breakfast" %}
+
+                <i class="fa-solid fa-mug-hot"></i>
+
+            {% elif menu.meal_type|lower == "lunch" %}
+
+                <i class="fa-solid fa-bowl-food"></i>
+
+            {% elif menu.meal_type|lower == "dinner" %}
+
+                <i class="fa-solid fa-moon"></i>
+
+            {% else %}
+
+                <i class="fa-solid fa-utensils"></i>
+
+            {% endif %}
+
+        </div>
+
+        <div>
+
+            <h3>{{ menu.meal_type }}</h3>
+
+            <p>{{ menu.date|date:"l, d F Y" }}</p>
+
+        </div>
+
+    </div>
+
+
+    <!-- MENU INFORMATION -->
+
+    <div class="menu-detail-card">
+
+        <h3>
+            <i class="fa-solid fa-circle-info"></i>
+            Menu Information
+        </h3>
+
+        <div class="menu-detail-grid">
+
+            <div class="menu-detail-item">
+
+                <div class="menu-detail-label">
+                    Menu ID
+                </div>
+
+                <div class="menu-detail-value">
+                    #{{ menu.id }}
+                </div>
+
+            </div>
+
+
+            <div class="menu-detail-item">
+
+                <div class="menu-detail-label">
+                    Menu Date
+                </div>
+
+                <div class="menu-detail-value">
+                    {{ menu.date|date:"d M Y" }}
+                </div>
+
+            </div>
+
+
+            <div class="menu-detail-item">
+
+                <div class="menu-detail-label">
+                    Day
+                </div>
+
+                <div class="menu-detail-value">
+                    {{ menu.date|date:"l" }}
+                </div>
+
+            </div>
+
+
+            <div class="menu-detail-item">
+
+                <div class="menu-detail-label">
+                    Meal Type
+                </div>
+
+                <div class="menu-detail-value">
+                    {{ menu.meal_type }}
+                </div>
+
+            </div>
+
+
+            <div class="menu-detail-item">
+
+                <div class="menu-detail-label">
+                    Menu Status
+                </div>
+
+                {% if is_today %}
+
+                    <span class="menu-today-badge">
+                        Today's Menu
+                    </span>
+
+                {% else %}
+
+                    <span class="menu-other-badge">
+                        Other Date
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- FOOD ITEMS -->
+
+    <div class="menu-detail-card">
+
+        <h3>
+            <i class="fa-solid fa-bowl-food"></i>
+            Food Items
+        </h3>
+
+        <div class="menu-food-items">{{ menu.menu_items|default:"No food items recorded." }}</div>
+
+    </div>
+
+
+    <!-- STUDENT INFORMATION NOTICE -->
+
+    {% if is_student %}
+
+        <div class="menu-detail-notice">
+
+            <i class="fa-solid fa-circle-info"></i>
+
+            You can share your dining experience
+            through the Mess Feedback section.
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- ACTION BUTTONS -->
+
+    <div class="menu-detail-actions">
+
+        {% if can_edit %}
+
+            <a href="{% url 'edit_menu' menu.id %}"
+               class="menu-detail-btn">
+
+                <i class="fa-solid fa-pen-to-square"></i>
+                Edit Menu
+
+            </a>
+
+
+            <form method="POST"
+                  action="{% url 'delete_menu' menu.id %}"
+                  onsubmit="return confirm('Are you sure you want to delete this menu?');">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="menu-detail-btn danger">
+
+                    <i class="fa-solid fa-trash"></i>
+                    Delete Menu
+
+                </button>
+
+            </form>
+
+        {% endif %}
+
+
+        {% if is_student %}
+
+            <a href="{% url 'mess_dashboard' %}#give-feedback"
+               class="menu-detail-btn">
+
+                <i class="fa-solid fa-comment"></i>
+                Give Feedback
+
+            </a>
+
+        {% endif %}
+
+
+        <a href="{% url 'menu_list' %}"
+           class="menu-detail-btn secondary">
+
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to Menus
+
+        </a>
+
+
+        <a href="{% url 'mess_dashboard' %}"
+           class="menu-detail-btn secondary">
+
+            <i class="fa-solid fa-utensils"></i>
+            Mess Dashboard
+
+        </a>
+
+
+        <a href="{% url 'dashboard' %}"
+           class="menu-detail-btn secondary">
+
+            <i class="fa-solid fa-house"></i>
+            Main Dashboard
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

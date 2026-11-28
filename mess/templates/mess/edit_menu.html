@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Menu | HFMS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #243047;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 22px 7%;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 26px;
+        }
+
+        header p {
+            color: #cbd5e1;
+            margin-bottom: 0;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 8px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        button {
+            margin-top: 22px;
+            background: #2563eb;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Mess Management</h1>
+        <p>Hostel & Campus Facility Management System</p>
+    </header>
+
+    <main class="container">
+        <div class="card">
+            <h2>Edit Mess Menu</h2>
+            <p>Update the menu details below.</p>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <label for="date">Date</label>
+                <input
+                    type="date"
+                    id="date"
+                    name="date"
+                    value="{{ menu.date|date:'Y-m-d' }}"
+                    required
+                >
+
+                <label for="meal_type">Meal Type</label>
+                <select id="meal_type" name="meal_type" required>
+                    <option value="Breakfast"
+                        {% if menu.meal_type == "Breakfast" %}selected{% endif %}>
+                        Breakfast
+                    </option>
+
+                    <option value="Lunch"
+                        {% if menu.meal_type == "Lunch" %}selected{% endif %}>
+                        Lunch
+                    </option>
+
+                    <option value="Dinner"
+                        {% if menu.meal_type == "Dinner" %}selected{% endif %}>
+                        Dinner
+                    </option>
+                </select>
+
+                <label for="menu_items">Menu Items</label>
+                <textarea
+                    id="menu_items"
+                    name="menu_items"
+                    required
+                >{{ menu.menu_items }}</textarea>
+
+                <button type="submit">Save Changes</button>
+            </form>
+
+            <a href="{% url 'menu_list' %}" class="back-link">
+                ← Back to Menu List
+            </a>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,1060 @@
+{% extends "core/base.html" %}
+
+{% block title %}
+    {% if is_student %}
+        My Feedback | HFMS
+    {% else %}
+        Student Feedback | HFMS
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .feedback-container {
+        max-width: 1500px;
+        margin: 0 auto;
+    }
+
+    /* BANNER */
+
+    .feedback-banner {
+        background: linear-gradient(120deg, #173f72, #2864a5);
+        color: white;
+        padding: 30px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        margin-bottom: 25px;
+    }
+
+    .feedback-banner i {
+        font-size: 45px;
+    }
+
+    .feedback-banner h1 {
+        margin: 0 0 10px;
+        font-size: 30px;
+    }
+
+    .feedback-banner p {
+        margin: 0;
+        font-size: 15px;
+    }
+
+    /* MAIN PANEL */
+
+    .feedback-panel {
+        background: white;
+        padding: 25px;
+        border-radius: 14px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    }
+
+    .feedback-heading {
+        color: #17365f;
+        margin: 0 0 10px;
+        font-size: 25px;
+    }
+
+    .feedback-subtitle {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 25px;
+        line-height: 1.7;
+    }
+
+    /* STUDENT INFORMATION */
+
+    .feedback-student-info {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        background: #f5f8fc;
+        border: 1px solid #dbe5f1;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 25px;
+    }
+
+    .feedback-student-icon {
+        width: 55px;
+        height: 55px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: #dbeafe;
+        color: #2563b8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+    }
+
+    .feedback-student-info h3 {
+        color: #17365f;
+        margin: 0 0 8px;
+    }
+
+    .feedback-student-info p {
+        color: #64748b;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .feedback-warning {
+        background: #fffbeb;
+        color: #92400e;
+        border: 1px solid #fde68a;
+        padding: 16px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        line-height: 1.7;
+    }
+
+    /* BUTTONS */
+
+    .feedback-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 25px;
+    }
+
+    .feedback-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 17px;
+        border-radius: 7px;
+        text-decoration: none;
+        color: white;
+        background: #1769c2;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .feedback-btn:hover {
+        background: #10539c;
+        color: white;
+    }
+
+    .feedback-btn-secondary {
+        background: #eef3f9;
+        color: #17365f;
+        border: 1px solid #d8e2ef;
+    }
+
+    .feedback-btn-secondary:hover {
+        background: #dfe9f5;
+        color: #17365f;
+    }
+
+    /* SEARCH AND FILTER PANEL */
+
+    .feedback-filter-panel {
+        background: #f8fbff;
+        border: 1px solid #dfe8f5;
+        padding: 22px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+    }
+
+    .feedback-filter-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 18px;
+        font-weight: 600;
+        color: #17365f;
+        margin-bottom: 20px;
+    }
+
+    .feedback-filter-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 18px;
+    }
+
+    .feedback-filter-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .feedback-filter-field label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #40536b;
+    }
+
+    .feedback-filter-field input,
+    .feedback-filter-field select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 13px;
+        border: 1px solid #d6e0ed;
+        border-radius: 8px;
+        font-size: 14px;
+        background: white;
+        color: #334155;
+        outline: none;
+    }
+
+    .feedback-filter-field input:focus,
+    .feedback-filter-field select:focus {
+        border-color: #1769c2;
+        box-shadow: 0 0 0 3px rgba(23, 105, 194, 0.1);
+    }
+
+    .feedback-filter-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .feedback-result-count {
+        color: #64748b;
+        font-size: 14px;
+        margin-top: 20px;
+    }
+
+    .feedback-result-count strong {
+        color: #1769c2;
+    }
+
+    /* FEEDBACK TABLE */
+
+    .feedback-table-wrapper {
+        overflow-x: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+    }
+
+    .feedback-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1150px;
+    }
+
+    .student-feedback-table {
+        min-width: 700px;
+    }
+
+    .feedback-table th,
+    .feedback-table td {
+        padding: 15px 13px;
+        border-bottom: 1px solid #e2e8f0;
+        text-align: left;
+        font-size: 14px;
+    }
+
+    .feedback-table th {
+        background: #17365f;
+        color: white;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .feedback-table td {
+        color: #40536b;
+        line-height: 1.7;
+    }
+
+    .feedback-table tbody tr:hover {
+        background: #f7faff;
+    }
+
+    .feedback-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* RATING STARS */
+
+    .feedback-rating {
+        display: inline-flex;
+        flex-direction: column;
+        gap: 5px;
+        background: #fff7df;
+        padding: 8px 12px;
+        border-radius: 8px;
+        white-space: nowrap;
+    }
+
+    .feedback-stars {
+        display: flex;
+        gap: 3px;
+        font-size: 15px;
+    }
+
+    .feedback-star-filled {
+        color: #e9a008;
+    }
+
+    .feedback-star-empty {
+        color: #cbd5e1;
+    }
+
+    .feedback-rating-number {
+        color: #92400e;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .feedback-comments {
+        min-width: 180px;
+        max-width: 450px;
+        overflow-wrap: anywhere;
+    }
+
+    .feedback-no-comments {
+        color: #94a3b8;
+        font-style: italic;
+    }
+
+    /* ADMIN ACTION BUTTONS */
+
+    .feedback-action-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .feedback-action-edit {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #dbeafe;
+        color: #1d4ed8;
+        padding: 8px 12px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .feedback-action-edit:hover {
+        background: #bfdbfe;
+    }
+
+    .feedback-action-delete {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #fee2e2;
+        color: #b91c1c;
+        padding: 8px 12px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .feedback-action-delete:hover {
+        background: #fecaca;
+    }
+
+    .feedback-delete-form {
+        display: inline;
+        margin: 0;
+    }
+
+    /* EMPTY TABLE */
+
+    .feedback-empty {
+        text-align: center !important;
+        padding: 35px !important;
+        color: #64748b !important;
+        line-height: 1.8;
+    }
+
+    .feedback-empty i {
+        font-size: 32px;
+        color: #94a3b8;
+        margin-bottom: 12px;
+    }
+
+    .feedback-empty a {
+        color: #1769c2;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    /* MESSAGES */
+
+    .feedback-message {
+        padding: 13px 16px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        background: #eaf4ff;
+        color: #174d83;
+    }
+
+    .feedback-message.success {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .feedback-message.error {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .feedback-message.warning {
+        background: #fff7df;
+        color: #805b0b;
+    }
+
+    /* BOTTOM LINKS */
+
+    .feedback-bottom-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    /* RESPONSIVE DESIGN */
+
+    @media (max-width: 700px) {
+
+        .feedback-filter-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .feedback-panel {
+            padding: 18px;
+        }
+
+        .feedback-banner {
+            padding: 22px;
+            gap: 15px;
+        }
+
+        .feedback-banner h1 {
+            font-size: 23px;
+        }
+
+        .feedback-banner i {
+            font-size: 32px;
+        }
+
+        .feedback-student-info {
+            padding: 15px;
+        }
+
+    }
+
+</style>
+
+
+<div class="feedback-container">
+
+
+    <!-- DEPARTMENT BANNER -->
+
+    <section class="feedback-banner">
+
+        <i class="fa-solid fa-comments"></i>
+
+        <div>
+
+            <h1>
+
+                {% if is_student %}
+
+                    My Feedback
+
+                {% else %}
+
+                    Mess Feedback
+
+                {% endif %}
+
+            </h1>
+
+            <p>
+                Hostel &amp; Campus Facility Management System
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- MAIN PANEL -->
+
+    <section class="feedback-panel">
+
+        <h2 class="feedback-heading">
+
+            {% if is_student %}
+
+                My Mess Feedback
+
+            {% else %}
+
+                Student Feedback
+
+            {% endif %}
+
+        </h2>
+
+
+        <p class="feedback-subtitle">
+
+            {% if is_student %}
+
+                View your submitted ratings, comments
+                and suggestions about mess and dining services.
+
+            {% else %}
+
+                View student ratings, comments and suggestions
+                about mess and dining services.
+
+            {% endif %}
+
+        </p>
+
+
+        <!-- MESSAGES -->
+
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div class="feedback-message {{ message.tags }}">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+
+        <!-- STUDENT INFORMATION -->
+
+        {% if is_student %}
+
+            {% if student %}
+
+                <div class="feedback-student-info">
+
+                    <div class="feedback-student-icon">
+
+                        <i class="fa-solid fa-user-graduate"></i>
+
+                    </div>
+
+                    <div>
+
+                        <h3>{{ student.full_name }}</h3>
+
+                        <p>
+
+                            Student ID: {{ student.student_id }}
+
+                            &nbsp; | &nbsp;
+
+                            Course: {{ student.course }}
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <div class="feedback-warning">
+
+                    <i class="fa-solid fa-circle-exclamation"></i>
+
+                    Your account is not linked to a student record.
+
+                    Please contact the administrator.
+
+                </div>
+
+            {% endif %}
+
+        {% endif %}
+
+
+        <!-- MANAGEMENT BUTTONS -->
+
+        <div class="feedback-actions">
+
+
+            {% if is_student %}
+
+                {% if student %}
+
+                    <a href="{% url 'mess_dashboard' %}#give-feedback"
+                       class="feedback-btn">
+
+                        <i class="fa-solid fa-plus"></i>
+
+                        Give Feedback
+
+                    </a>
+
+                {% endif %}
+
+            {% elif user.is_superuser or user.profile.role == "Admin" %}
+
+                <a href="{% url 'add_feedback' %}"
+                   class="feedback-btn">
+
+                    <i class="fa-solid fa-plus"></i>
+
+                    Add Feedback
+
+                </a>
+
+            {% endif %}
+
+
+            <a href="{% url 'menu_list' %}"
+               class="feedback-btn">
+
+                <i class="fa-solid fa-utensils"></i>
+
+                View Mess Menu
+
+            </a>
+
+
+            <a href="{% url 'mess_dashboard' %}"
+               class="feedback-btn feedback-btn-secondary">
+
+                <i class="fa-solid fa-arrow-left"></i>
+
+                Back to Mess Dashboard
+
+            </a>
+
+        </div>
+
+
+        <!-- SEARCH AND FILTER PANEL -->
+
+        <div class="feedback-filter-panel">
+
+            <div class="feedback-filter-title">
+
+                <i class="fa-solid fa-filter"></i>
+
+                Search and Filter Feedback
+
+            </div>
+
+
+            <form method="GET"
+                  action="{% url 'feedback_list' %}">
+
+                <div class="feedback-filter-grid">
+
+
+                    <!-- SEARCH -->
+
+                    <div class="feedback-filter-field">
+
+                        <label for="feedbackSearch">
+
+                            Search Feedback
+
+                        </label>
+
+                        <input
+                            type="text"
+                            id="feedbackSearch"
+                            name="search"
+                            placeholder="{% if is_student %}Search your feedback comments...{% else %}Search student name, ID or comments...{% endif %}"
+                            value="{{ search_query }}"
+                        >
+
+                    </div>
+
+
+                    <!-- RATING FILTER -->
+
+                    <div class="feedback-filter-field">
+
+                        <label for="ratingFilter">
+
+                            Feedback Rating
+
+                        </label>
+
+                        <select
+                            name="rating"
+                            id="ratingFilter">
+
+                            <option value="">
+
+                                All Ratings
+
+                            </option>
+
+                            {% for rating in ratings %}
+
+                                <option value="{{ rating }}"
+                                    {% if selected_rating == rating %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ rating }} Star{% if rating != "1" %}s{% endif %}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FILTER BUTTONS -->
+
+                <div class="feedback-filter-buttons">
+
+                    <button type="submit"
+                            class="feedback-btn">
+
+                        <i class="fa-solid fa-magnifying-glass"></i>
+
+                        Apply Filters
+
+                    </button>
+
+
+                    <a href="{% url 'feedback_list' %}"
+                       class="feedback-btn feedback-btn-secondary">
+
+                        <i class="fa-solid fa-rotate-left"></i>
+
+                        Clear Filters
+
+                    </a>
+
+                </div>
+
+            </form>
+
+
+            <!-- RESULT COUNT -->
+
+            <div class="feedback-result-count">
+
+                <i class="fa-solid fa-circle-info"></i>
+
+                Found
+
+                <strong>{{ filtered_count }}</strong>
+
+                feedback record{{ filtered_count|pluralize }}.
+
+            </div>
+
+        </div>
+
+
+        <!-- FEEDBACK TABLE -->
+
+        <div class="feedback-table-wrapper">
+
+            <table class="feedback-table {% if is_student %}student-feedback-table{% endif %}">
+
+                <thead>
+
+                    <tr>
+
+                        <th>No.</th>
+
+                        {% if not is_student %}
+
+                            <th>Student ID</th>
+
+                            <th>Student Name</th>
+
+                        {% endif %}
+
+                        <th>Rating</th>
+
+                        <th>Comments</th>
+
+                        <th>Submitted On</th>
+
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for item in feedback %}
+
+                        <tr>
+
+                            <td>
+
+                                {{ forloop.counter }}
+
+                            </td>
+
+
+                            {% if not is_student %}
+
+                                <td>
+
+                                    {{ item.student.student_id }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ item.student.full_name }}
+
+                                </td>
+
+                            {% endif %}
+
+
+                            <!-- RATING STARS -->
+
+                            <td>
+
+                                <div class="feedback-rating">
+
+                                    <div class="feedback-stars"
+                                         aria-hidden="true">
+
+                                        {% for star in "12345" %}
+
+                                            {% if forloop.counter <= item.rating %}
+
+                                                <i class="fa-solid fa-star feedback-star-filled"></i>
+
+                                            {% else %}
+
+                                                <i class="fa-regular fa-star feedback-star-empty"></i>
+
+                                            {% endif %}
+
+                                        {% endfor %}
+
+                                    </div>
+
+                                    <span class="feedback-rating-number">
+
+                                        {{ item.rating }} / 5
+
+                                    </span>
+
+                                </div>
+
+                            </td>
+
+
+                            <!-- COMMENTS -->
+
+                            <td class="feedback-comments">
+
+                                {% if item.comments %}
+
+                                    {{ item.comments|linebreaksbr }}
+
+                                {% else %}
+
+                                    <span class="feedback-no-comments">
+
+                                        No comments
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- SUBMISSION DATE -->
+
+                            <td>
+
+                                {{ item.created_at|date:"d M Y, h:i A" }}
+
+                            </td>
+
+
+                            
+                            <!-- FEEDBACK ACTIONS -->
+
+                            <td>
+                                <div class="feedback-action-group">
+
+                                    <a href="{% url 'feedback_detail' item.id %}"
+                                       class="feedback-btn"
+                                       style="padding: 8px 12px; font-size: 13px; white-space: nowrap;">
+
+                                        <i class="fa-solid fa-eye"></i>
+                                        View Details
+
+                                    </a>
+
+                                    {% if user.is_superuser %}
+
+                                        <a href="{% url 'edit_feedback' item.id %}"
+                                           class="feedback-action-edit">
+
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                            Edit
+
+                                        </a>
+
+                                        <form method="POST"
+                                              action="{% url 'delete_feedback' item.id %}"
+                                              class="feedback-delete-form"
+                                              onsubmit="return confirm('Are you sure you want to delete this feedback?');">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="feedback-action-delete">
+
+                                                <i class="fa-solid fa-trash"></i>
+                                                Delete
+
+                                            </button>
+
+                                        </form>
+
+                                    {% endif %}
+
+                                </div>
+                            </td>
+
+                        </tr>
+
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td
+                                {% if is_student %} colspan="5" {% else %} colspan="7" {% endif %}
+                                class="feedback-empty">
+
+                                <i class="fa-regular fa-comments"></i>
+
+                                <br>
+
+
+                                {% if search_query or selected_rating %}
+
+                                    No feedback found matching your filters.
+
+                                    <br>
+
+                                    <a href="{% url 'feedback_list' %}">
+
+                                        Clear Filters
+
+                                    </a>
+
+
+                                {% elif is_student %}
+
+                                    You have not submitted any feedback yet.
+
+                                    {% if student %}
+
+                                        <br>
+
+                                        <a href="{% url 'mess_dashboard' %}#give-feedback">
+
+                                            Submit Your First Feedback
+
+                                        </a>
+
+                                    {% endif %}
+
+
+                                {% else %}
+
+                                    No student feedback has been submitted yet.
+
+                                    {% if user.is_superuser or user.profile.role == "Admin" %}
+
+                                        <br>
+
+                                        <a href="{% url 'add_feedback' %}">
+
+                                            Add Feedback
+
+                                        </a>
+
+                                    {% endif %}
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- BOTTOM LINKS -->
+
+        <div class="feedback-bottom-links">
+
+            <a href="{% url 'feedback_list' %}"
+               class="feedback-btn feedback-btn-secondary">
+
+                <i class="fa-solid fa-arrows-rotate"></i>
+
+                Refresh Feedback
+
+            </a>
+
+
+            <a href="{% url 'mess_dashboard' %}"
+               class="feedback-btn feedback-btn-secondary">
+
+                <i class="fa-solid fa-arrow-left"></i>
+
+                Back to Mess Dashboard
+
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,407 @@
+{% extends "core/base.html" %}
+
+{% block title %}Incident Details | HFMS{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .id-container {
+        max-width: 1400px;
+        margin: auto;
+    }
+
+    .id-banner {
+        background: linear-gradient(135deg, #173f72, #2864a5);
+        color: white;
+        padding: 28px;
+        border-radius: 12px;
+        margin-bottom: 24px;
+    }
+
+    .id-banner h1 {
+        margin: 0 0 10px;
+        font-size: 28px;
+    }
+
+    .id-banner p {
+        margin: 0;
+        color: #dbeafe;
+    }
+
+    .id-profile {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        background: #e7effc;
+        padding: 22px;
+        border-radius: 12px;
+        margin-bottom: 24px;
+    }
+
+    .id-avatar {
+        width: 65px;
+        height: 65px;
+        background: #245eb2;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        flex-shrink: 0;
+    }
+
+    .id-profile h2 {
+        color: #17365f;
+        margin: 0 0 8px;
+    }
+
+    .id-profile p {
+        color: #64748b;
+        margin: 0;
+    }
+
+    .id-panel {
+        background: white;
+        padding: 24px;
+        border: 1px solid #dfe7f1;
+        border-radius: 12px;
+        margin-bottom: 24px;
+    }
+
+    .id-panel h2 {
+        color: #17365f;
+        font-size: 21px;
+        margin: 0 0 20px;
+    }
+
+    .id-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .id-item {
+        background: #f5f8fc;
+        border: 1px solid #e1e8f2;
+        padding: 18px;
+        border-radius: 9px;
+        overflow-wrap: anywhere;
+    }
+
+    .id-label {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+
+    .id-value {
+        color: #17365f;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .id-status {
+        display: inline-block;
+        padding: 8px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    .id-reported {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .id-progress {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .id-resolved {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .id-default {
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .id-description {
+        background: #f8fafc;
+        border-left: 4px solid #245eb2;
+        padding: 20px;
+        border-radius: 8px;
+        line-height: 1.8;
+        color: #334155;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .id-notice {
+        background: #eff6ff;
+        color: #1e40af;
+        padding: 18px;
+        border-radius: 9px;
+        margin-bottom: 24px;
+        line-height: 1.7;
+    }
+
+    .id-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .id-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 18px;
+        background: #1769c2;
+        color: white;
+        border-radius: 7px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .id-btn:hover {
+        background: #10539c;
+        color: white;
+    }
+
+    .id-secondary {
+        background: #eef3f9;
+        color: #17365f;
+        border: 1px solid #d8e2ef;
+    }
+
+    .id-secondary:hover {
+        background: #dfe9f5;
+        color: #17365f;
+    }
+
+    @media (max-width: 600px) {
+
+        .id-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .id-banner {
+            padding: 20px;
+        }
+
+        .id-banner h1 {
+            font-size: 23px;
+        }
+
+        .id-panel {
+            padding: 18px;
+        }
+
+        .id-actions {
+            flex-direction: column;
+        }
+
+    }
+
+</style>
+
+<div class="id-container">
+
+    <!-- PAGE BANNER -->
+
+    <section class="id-banner">
+
+        <h1>
+            <i class="fas fa-shield-alt"></i>
+            Security Incident Details
+        </h1>
+
+        <p>
+            View detailed information about a reported campus security incident.
+        </p>
+
+    </section>
+
+
+    <!-- INCIDENT PROFILE -->
+
+    <section class="id-profile">
+
+        <div class="id-avatar">
+            <i class="fas fa-shield-alt"></i>
+        </div>
+
+        <div>
+
+            <h2>{{ incident.get_incident_type_display }}</h2>
+
+            <p>Security Incident #{{ incident.id }}</p>
+
+        </div>
+
+    </section>
+
+
+    <!-- INCIDENT INFORMATION -->
+
+    <section class="id-panel">
+
+        <h2>
+            <i class="fas fa-info-circle"></i>
+            Incident Information
+        </h2>
+
+        <div class="id-grid">
+
+            <div class="id-item">
+
+                <div class="id-label">Incident ID</div>
+
+                <div class="id-value">
+                    #{{ incident.id }}
+                </div>
+
+            </div>
+
+
+            <div class="id-item">
+
+                <div class="id-label">Incident Type</div>
+
+                <div class="id-value">
+                    {{ incident.get_incident_type_display }}
+                </div>
+
+            </div>
+
+
+            <div class="id-item">
+
+                <div class="id-label">Reported Date and Time</div>
+
+                <div class="id-value">
+                    {{ incident.reported_at|date:"d M Y, h:i A" }}
+                </div>
+
+            </div>
+
+
+            <div class="id-item">
+
+                <div class="id-label">Current Status</div>
+
+                {% if incident.status|lower == "reported" %}
+
+                    <span class="id-status id-reported">
+                        {{ incident.status }}
+                    </span>
+
+                {% elif incident.status|lower == "in progress" or incident.status|lower == "investigating" %}
+
+                    <span class="id-status id-progress">
+                        {{ incident.status }}
+                    </span>
+
+                {% elif incident.status|lower == "resolved" or incident.status|lower == "closed" %}
+
+                    <span class="id-status id-resolved">
+                        {{ incident.status }}
+                    </span>
+
+                {% else %}
+
+                    <span class="id-status id-default">
+                        {{ incident.status }}
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- INCIDENT DESCRIPTION -->
+
+    <section class="id-panel">
+
+        <h2>
+            <i class="fas fa-clipboard-list"></i>
+            Incident Description
+        </h2>
+
+        <div class="id-description">{{ incident.description|default:"No description recorded." }}</div>
+
+    </section>
+
+
+    <!-- ACCESS NOTICE -->
+
+    <div class="id-notice">
+
+        <i class="fas fa-lock"></i>
+
+        This security incident record is available only to authorized administrators and security staff.
+
+    </div>
+
+
+    <!-- NAVIGATION BUTTONS -->
+
+    <section class="id-panel">
+
+        <h2>Navigation</h2>
+
+        <div class="id-actions">
+
+            <a href="{% url 'incident_list' %}"
+               class="id-btn">
+
+                <i class="fas fa-arrow-left"></i>
+                Back to Incidents
+
+            </a>
+
+
+            <a href="{% url 'visitor_list' %}"
+               class="id-btn id-secondary">
+
+                <i class="fas fa-users"></i>
+                Visitor Records
+
+            </a>
+
+
+            <a href="{% url 'security_dashboard' %}"
+               class="id-btn id-secondary">
+
+                <i class="fas fa-shield-alt"></i>
+                Security Dashboard
+
+            </a>
+
+
+            <a href="{% url 'dashboard' %}"
+               class="id-btn id-secondary">
+
+                <i class="fas fa-home"></i>
+                Main Dashboard
+
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,506 @@
+{% extends "core/base.html" %}
+
+{% block title %}Meal Attendance Details - HFMS{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .attendance-wrapper {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .attendance-banner {
+        background: linear-gradient(135deg, #17365f, #2563b8);
+        color: white;
+        padding: 28px;
+        border-radius: 14px;
+        margin-bottom: 25px;
+    }
+
+    .attendance-banner h2 {
+        font-size: 27px;
+        margin-bottom: 10px;
+    }
+
+    .attendance-banner p {
+        color: #e1eaff;
+        line-height: 1.6;
+    }
+
+    .attendance-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 25px;
+        margin-bottom: 25px;
+    }
+
+    .attendance-card h3 {
+        color: #17365f;
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
+
+    .attendance-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .attendance-item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        padding: 18px;
+        border-radius: 10px;
+        overflow-wrap: anywhere;
+    }
+
+    .attendance-label {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+
+    .attendance-value {
+        color: #17365f;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .attendance-student {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        background: #e8f1ff;
+        padding: 22px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+    }
+
+    .attendance-avatar {
+        width: 65px;
+        height: 65px;
+        flex-shrink: 0;
+        background: #2563b8;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 27px;
+        font-weight: 700;
+    }
+
+    .attendance-student h3 {
+        color: #17365f;
+        margin-bottom: 8px;
+    }
+
+    .attendance-student p {
+        color: #64748b;
+    }
+
+    .attendance-present {
+        display: inline-block;
+        background: #dcfce7;
+        color: #166534;
+        padding: 8px 14px;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .attendance-absent {
+        display: inline-block;
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 8px 14px;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .attendance-notice {
+        padding: 18px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+        line-height: 1.6;
+    }
+
+    .attendance-notice.present {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .attendance-notice.absent {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .attendance-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 25px;
+    }
+
+    .attendance-actions form {
+        margin: 0;
+    }
+
+    .attendance-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: #2563b8;
+        color: white !important;
+        padding: 11px 17px;
+        border-radius: 8px;
+        text-decoration: none !important;
+        font-size: 14px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+    }
+
+    .attendance-btn:hover {
+        background: #17365f;
+    }
+
+    .attendance-btn.secondary {
+        background: #e8eef6;
+        color: #17365f !important;
+    }
+
+    .attendance-btn.danger {
+        background: #dc2626;
+    }
+
+    .attendance-btn.danger:hover {
+        background: #b91c1c;
+    }
+
+    @media (max-width: 900px) {
+
+        .attendance-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+    }
+
+    @media (max-width: 600px) {
+
+        .attendance-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .attendance-card {
+            padding: 18px;
+        }
+
+        .attendance-banner {
+            padding: 22px;
+        }
+
+    }
+
+</style>
+
+
+<div class="attendance-wrapper">
+
+    <!-- PAGE BANNER -->
+
+    <div class="attendance-banner">
+
+        <h2>
+            <i class="fa-solid fa-clipboard-check"></i>
+            Meal Attendance Details
+        </h2>
+
+        <p>
+            View student information, meal details
+            and recorded attendance status.
+        </p>
+
+    </div>
+
+
+    <!-- STUDENT BANNER -->
+
+    <div class="attendance-student">
+
+        <div class="attendance-avatar">
+
+            {{ student.full_name|first|upper }}
+
+        </div>
+
+        <div>
+
+            <h3>{{ student.full_name }}</h3>
+
+            <p>
+                {{ student.student_id }} |
+                {{ student.course }}
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- ATTENDANCE INFORMATION -->
+
+    <div class="attendance-card">
+
+        <h3>
+
+            <i class="fa-solid fa-clipboard-list"></i>
+            Attendance Information
+
+        </h3>
+
+        <div class="attendance-grid">
+
+            <div class="attendance-item">
+
+                <div class="attendance-label">
+                    Attendance Record ID
+                </div>
+
+                <div class="attendance-value">
+                    #{{ record.id }}
+                </div>
+
+            </div>
+
+
+            <div class="attendance-item">
+
+                <div class="attendance-label">
+                    Meal Date
+                </div>
+
+                <div class="attendance-value">
+                    {{ record.date|date:"d M Y" }}
+                </div>
+
+            </div>
+
+
+            <div class="attendance-item">
+
+                <div class="attendance-label">
+                    Day
+                </div>
+
+                <div class="attendance-value">
+                    {{ record.date|date:"l" }}
+                </div>
+
+            </div>
+
+
+            <div class="attendance-item">
+
+                <div class="attendance-label">
+                    Meal Type
+                </div>
+
+                <div class="attendance-value">
+                    {{ record.meal_type }}
+                </div>
+
+            </div>
+
+
+            <div class="attendance-item">
+
+                <div class="attendance-label">
+                    Attendance Status
+                </div>
+
+                {% if record.attended %}
+
+                    <span class="attendance-present">
+
+                        <i class="fa-solid fa-circle-check"></i>
+                        Present
+
+                    </span>
+
+                {% else %}
+
+                    <span class="attendance-absent">
+
+                        <i class="fa-solid fa-circle-xmark"></i>
+                        Absent
+
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ATTENDANCE STATUS NOTICE -->
+
+    {% if record.attended %}
+
+        <div class="attendance-notice present">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            This student is marked present for
+            the selected meal.
+
+        </div>
+
+    {% else %}
+
+        <div class="attendance-notice absent">
+
+            <i class="fa-solid fa-circle-xmark"></i>
+
+            This student is marked absent for
+            the selected meal.
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- STUDENT INFORMATION -->
+
+    <div class="attendance-card">
+
+        <h3>
+
+            <i class="fa-solid fa-user-graduate"></i>
+            Student Information
+
+        </h3>
+
+        <div class="attendance-grid">
+
+            <div class="attendance-item">
+
+                <div class="attendance-label">
+                    Student Name
+                </div>
+
+                <div class="attendance-value">
+                    {{ student.full_name }}
+                </div>
+
+            </div>
+
+
+            <div class="attendance-item">
+
+                <div class="attendance-label">
+                    Student ID
+                </div>
+
+                <div class="attendance-value">
+                    {{ student.student_id }}
+                </div>
+
+            </div>
+
+
+            <div class="attendance-item">
+
+                <div class="attendance-label">
+                    Course
+                </div>
+
+                <div class="attendance-value">
+                    {{ student.course }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ACTION BUTTONS -->
+
+    <div class="attendance-actions">
+
+        {% if can_edit %}
+
+            <a href="{% url 'edit_meal_record' record.id %}"
+               class="attendance-btn">
+
+                <i class="fa-solid fa-pen-to-square"></i>
+                Edit Attendance
+
+            </a>
+
+        {% endif %}
+
+
+        {% if can_delete %}
+
+            <form method="POST"
+                  action="{% url 'delete_meal_record' record.id %}"
+                  onsubmit="return confirm('Are you sure you want to delete this attendance record?');">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="attendance-btn danger">
+
+                    <i class="fa-solid fa-trash"></i>
+                    Delete Record
+
+                </button>
+
+            </form>
+
+        {% endif %}
+
+
+        <a href="{% url 'meal_records' %}"
+           class="attendance-btn secondary">
+
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to Meal Records
+
+        </a>
+
+
+        <a href="{% url 'mess_dashboard' %}"
+           class="attendance-btn secondary">
+
+            <i class="fa-solid fa-utensils"></i>
+            Mess Dashboard
+
+        </a>
+
+
+        <a href="{% url 'dashboard' %}"
+           class="attendance-btn secondary">
+
+            <i class="fa-solid fa-house"></i>
+            Main Dashboard
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,537 @@
+{% extends "core/base.html" %}
+
+{% block title %}Allocation Details - HFMS{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .allocation-wrapper {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .allocation-banner {
+        background: linear-gradient(135deg, #17365f, #2563b8);
+        color: white;
+        padding: 28px;
+        border-radius: 14px;
+        margin-bottom: 25px;
+    }
+
+    .allocation-banner h2 {
+        font-size: 27px;
+        margin-bottom: 10px;
+    }
+
+    .allocation-banner p {
+        color: #e1eaff;
+        line-height: 1.6;
+    }
+
+    .allocation-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 25px;
+        margin-bottom: 25px;
+    }
+
+    .allocation-card h3 {
+        color: #17365f;
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
+
+    .allocation-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .allocation-item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 18px;
+        overflow-wrap: anywhere;
+    }
+
+    .allocation-label {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+
+    .allocation-value {
+        color: #17365f;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .allocation-status {
+        display: inline-block;
+        padding: 8px 14px;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .status-active {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-inactive {
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .allocation-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 20px;
+        margin-bottom: 25px;
+    }
+
+    .allocation-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #2563b8;
+        color: white !important;
+        padding: 11px 17px;
+        border-radius: 8px;
+        text-decoration: none !important;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .allocation-btn:hover {
+        background: #17365f;
+    }
+
+    .allocation-btn.secondary {
+        background: #e8eef6;
+        color: #17365f !important;
+    }
+
+    .allocation-btn.danger {
+        background: #dc2626;
+    }
+
+    .allocation-btn.danger:hover {
+        background: #b91c1c;
+    }
+
+    .allocation-notice {
+        background: #e8f1ff;
+        color: #174d83;
+        padding: 16px;
+        border-radius: 8px;
+        margin-top: 20px;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 900px) {
+
+        .allocation-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+    }
+
+    @media (max-width: 600px) {
+
+        .allocation-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .allocation-card {
+            padding: 18px;
+        }
+
+        .allocation-banner {
+            padding: 22px;
+        }
+
+    }
+
+</style>
+
+
+<div class="allocation-wrapper">
+
+    <!-- PAGE BANNER -->
+
+    <div class="allocation-banner">
+
+        <h2>
+            <i class="fa-solid fa-bed"></i>
+            Room Allocation Details
+        </h2>
+
+        <p>
+            View student information, hostel room details
+            and allocation status.
+        </p>
+
+    </div>
+
+
+    <!-- ALLOCATION INFORMATION -->
+
+    <div class="allocation-card">
+
+        <h3>
+            <i class="fa-solid fa-circle-info"></i>
+            Allocation Information
+        </h3>
+
+        <div class="allocation-grid">
+
+            <div class="allocation-item">
+
+                <div class="allocation-label">
+                    Allocation ID
+                </div>
+
+                <div class="allocation-value">
+                    #{{ allocation.id }}
+                </div>
+
+            </div>
+
+
+            <div class="allocation-item">
+
+                <div class="allocation-label">
+                    Check-in Date
+                </div>
+
+                <div class="allocation-value">
+                    {{ allocation.check_in|date:"d M Y" }}
+                </div>
+
+            </div>
+
+
+            <div class="allocation-item">
+
+                <div class="allocation-label">
+
+                    {% if allocation.active %}
+                        Expected Check-out
+                    {% else %}
+                        Check-out Date
+                    {% endif %}
+
+                </div>
+
+                <div class="allocation-value">
+
+                    {% if allocation.check_out %}
+
+                        {{ allocation.check_out|date:"d M Y" }}
+
+                    {% elif allocation.active %}
+
+                        Not Scheduled
+
+                    {% else %}
+
+                        Not Recorded
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <div class="allocation-item">
+
+                <div class="allocation-label">
+                    Allocation Status
+                </div>
+
+                {% if allocation.active %}
+
+                    <span class="allocation-status status-active">
+                        Active
+                    </span>
+
+                {% else %}
+
+                    <span class="allocation-status status-inactive">
+                        Checked Out
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% if allocation.active %}
+
+            <div class="allocation-notice">
+
+                <i class="fa-solid fa-circle-info"></i>
+
+                This allocation is currently active.
+                The student is assigned to this hostel room.
+
+            </div>
+
+        {% else %}
+
+            <div class="allocation-notice">
+
+                <i class="fa-solid fa-circle-info"></i>
+
+                This allocation has ended and is retained
+                as a historical record.
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- STUDENT INFORMATION -->
+
+    <div class="allocation-card">
+
+        <h3>
+            <i class="fa-solid fa-user-graduate"></i>
+            Student Information
+        </h3>
+
+        <div class="allocation-grid">
+
+            <div class="allocation-item">
+
+                <div class="allocation-label">
+                    Student Name
+                </div>
+
+                <div class="allocation-value">
+                    {{ student.full_name }}
+                </div>
+
+            </div>
+
+
+            <div class="allocation-item">
+
+                <div class="allocation-label">
+                    Student ID
+                </div>
+
+                <div class="allocation-value">
+                    {{ student.student_id }}
+                </div>
+
+            </div>
+
+
+            <div class="allocation-item">
+
+                <div class="allocation-label">
+                    Course
+                </div>
+
+                <div class="allocation-value">
+                    {{ student.course }}
+                </div>
+
+            </div>
+
+
+            <div class="allocation-item">
+
+                <div class="allocation-label">
+                    Email Address
+                </div>
+
+                <div class="allocation-value">
+                    {{ student.email }}
+                </div>
+
+            </div>
+
+
+            <div class="allocation-item">
+
+                <div class="allocation-label">
+                    Phone Number
+                </div>
+
+                <div class="allocation-value">
+                    {{ student.phone }}
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="allocation-actions">
+
+            <a href="{% url 'student_detail' student.id %}"
+               class="allocation-btn">
+
+                <i class="fa-solid fa-eye"></i>
+                View Student Details
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- HOSTEL AND ROOM INFORMATION -->
+
+    <div class="allocation-card">
+
+        <h3>
+            <i class="fa-solid fa-building"></i>
+            Hostel and Room Information
+        </h3>
+
+        <div class="allocation-grid">
+
+            <div class="allocation-item">
+
+                <div class="allocation-label">
+                    Hostel Building
+                </div>
+
+                <div class="allocation-value">
+                    {{ building.name }}
+                </div>
+
+            </div>
+
+
+            <div class="allocation-item">
+
+                <div class="allocation-label">
+                    Building Location
+                </div>
+
+                <div class="allocation-value">
+                    {{ building.location }}
+                </div>
+
+            </div>
+
+
+            <div class="allocation-item">
+
+                <div class="allocation-label">
+                    Room Number
+                </div>
+
+                <div class="allocation-value">
+                    {{ room.room_number }}
+                </div>
+
+            </div>
+
+
+            <div class="allocation-item">
+
+                <div class="allocation-label">
+                    Room Type
+                </div>
+
+                <div class="allocation-value">
+                    {{ room.room_type }}
+                </div>
+
+            </div>
+
+
+            <div class="allocation-item">
+
+                <div class="allocation-label">
+                    Room Capacity
+                </div>
+
+                <div class="allocation-value">
+                    {{ room.capacity }} Beds
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="allocation-actions">
+
+            <a href="{% url 'room_detail' room.id %}"
+               class="allocation-btn">
+
+                <i class="fa-solid fa-eye"></i>
+                View Room Details
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- ACTION BUTTONS -->
+
+    <div class="allocation-actions">
+
+        {% if can_checkout %}
+
+            <a href="{% url 'checkout_student' allocation.id %}"
+               class="allocation-btn danger">
+
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Checkout Student
+
+            </a>
+
+        {% endif %}
+
+
+        <a href="{% url 'allocation_list' %}"
+           class="allocation-btn secondary">
+
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to Allocations
+
+        </a>
+
+
+        <a href="{% url 'hostel_dashboard' %}"
+           class="allocation-btn secondary">
+
+            <i class="fa-solid fa-building"></i>
+            Hostel Dashboard
+
+        </a>
+
+
+        <a href="{% url 'dashboard' %}"
+           class="allocation-btn secondary">
+
+            <i class="fa-solid fa-house"></i>
+            Main Dashboard
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

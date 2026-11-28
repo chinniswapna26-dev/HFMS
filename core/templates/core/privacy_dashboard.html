@@ -1,0 +1,191 @@
+{% extends "core/base.html" %}
+
+{% block title %}Personal Data Rights | HFMS{% endblock %}
+
+{% block content %}
+
+{% include "core/privacy_styles.html" %}
+
+<div class="pr-banner">
+    <h1>Personal Data Rights</h1>
+    <p>Manage your personal information and privacy requests.</p>
+</div>
+
+<div class="pr-grid">
+
+    <div class="pr-stat">
+        Total Requests
+        <strong>{{ total_count }}</strong>
+    </div>
+
+    <div class="pr-stat">
+        Pending Requests
+        <strong>{{ pending_count }}</strong>
+    </div>
+
+    <div class="pr-stat">
+        Completed Requests
+        <strong>{{ completed_count }}</strong>
+    </div>
+
+</div>
+
+<div class="pr-card">
+
+    <h2>Access Your Personal Information</h2>
+
+    <p>
+        Download your account information and supported
+        personal records in JSON format.
+    </p>
+
+    <div class="pr-notice">
+        Passwords and authentication secrets are excluded.
+        Keep your downloaded information secure.
+    </div>
+
+    <form method="POST"
+          action="{% url 'download_personal_data' %}">
+
+        {% csrf_token %}
+
+        <button type="submit" class="pr-btn">
+            Download My Data
+        </button>
+
+    </form>
+
+</div>
+
+<div class="pr-card">
+
+    <h2>Submit a Privacy Request</h2>
+
+    <form method="POST"
+          action="{% url 'submit_privacy_request' %}">
+
+        {% csrf_token %}
+
+        <label for="request_type">Request Type</label>
+
+        <select name="request_type"
+                id="request_type"
+                class="pr-input"
+                required>
+
+            <option value="">Select Request Type</option>
+
+            {% for value,label in request_types %}
+                <option value="{{ value }}">
+                    {{ label }}
+                </option>
+            {% endfor %}
+
+        </select>
+
+        <label for="subject">Subject</label>
+
+        <input type="text"
+               name="subject"
+               id="subject"
+               class="pr-input"
+               maxlength="150"
+               required>
+
+        <label for="description">Description</label>
+
+        <textarea name="description"
+                  id="description"
+                  class="pr-input"
+                  rows="5"
+                  maxlength="5000"
+                  required></textarea>
+
+        <div class="pr-notice">
+
+            Your information is collected to investigate
+            and respond to your privacy request.
+
+            Authorized administrators review these requests.
+            Do not include passwords or unnecessary sensitive data.
+
+            Records are retained for request handling and
+            accountability. A formal retention schedule
+            has not yet been established.
+
+            <a href="{% url 'privacy_policy' %}">
+                Read Privacy Policy
+            </a>
+
+        </div>
+
+        <button type="submit" class="pr-btn">
+            Submit Request
+        </button>
+
+    </form>
+
+</div>
+
+<div class="pr-card">
+
+    <h2>My Privacy Requests</h2>
+
+    {% for record in records %}
+
+        <div class="pr-record">
+
+            <strong>
+                PR-{{ record.id }} |
+                {{ record.get_request_type_display }}
+            </strong>
+
+            <span class="pr-badge">
+                {{ record.status }}
+            </span>
+
+            <p><strong>{{ record.subject }}</strong></p>
+
+            <p>{{ record.description|linebreaksbr }}</p>
+
+            <small>
+                Submitted:
+                {{ record.created_at|date:"d M Y, h:i A" }}
+            </small>
+
+            {% if record.admin_response %}
+
+                <div class="pr-response">
+
+                    <strong>Administrator Response:</strong>
+
+                    <p>{{ record.admin_response|linebreaksbr }}</p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <p>No privacy requests submitted yet.</p>
+
+    {% endfor %}
+
+</div>
+
+{% if user.is_superuser %}
+
+    <a href="{% url 'manage_privacy_requests' %}"
+       class="pr-btn">
+        Manage Privacy Requests
+    </a>
+
+{% endif %}
+
+<a href="{% url 'dashboard' %}" class="pr-btn">
+    Back to Dashboard
+</a>
+
+{% endblock %}

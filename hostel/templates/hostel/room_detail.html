@@ -1,0 +1,733 @@
+{% extends "core/base.html" %}
+
+{% block title %}Room Details - HFMS{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .room-detail-wrapper {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .room-detail-banner {
+        background: linear-gradient(135deg, #17365f, #2563b8);
+        color: white;
+        padding: 28px;
+        border-radius: 14px;
+        margin-bottom: 25px;
+    }
+
+    .room-detail-banner h2 {
+        font-size: 27px;
+        margin-bottom: 10px;
+    }
+
+    .room-detail-banner p {
+        color: #e1eaff;
+        line-height: 1.6;
+    }
+
+    .room-detail-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+
+    .room-stat-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 24px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+    }
+
+    .room-stat-icon {
+        width: 55px;
+        height: 55px;
+        flex-shrink: 0;
+        background: #e8f1ff;
+        color: #2563b8;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+    }
+
+    .room-stat-card h3 {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .room-stat-card strong {
+        color: #17365f;
+        font-size: 30px;
+    }
+
+    .room-detail-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 25px;
+        margin-bottom: 25px;
+    }
+
+    .room-detail-card h3 {
+        color: #17365f;
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
+
+    .room-info-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .room-info-item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 18px;
+        overflow-wrap: anywhere;
+    }
+
+    .room-info-label {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+
+    .room-info-value {
+        color: #17365f;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .room-status {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .room-available {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .room-full {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .room-inactive {
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .room-warning {
+        background: #fff3cd;
+        color: #856404;
+        padding: 16px;
+        border-radius: 8px;
+        margin-top: 20px;
+    }
+
+    .room-occupancy {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .occupancy-item {
+        flex: 1;
+        min-width: 140px;
+        padding: 22px;
+        border-radius: 10px;
+        text-align: center;
+    }
+
+    .occupancy-item i {
+        font-size: 30px;
+        display: block;
+        margin-bottom: 12px;
+    }
+
+    .occupied-item {
+        background: #e8f1ff;
+        color: #2563b8;
+    }
+
+    .available-item {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .room-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .room-detail-table {
+        width: 100%;
+        min-width: 650px;
+        border-collapse: collapse;
+    }
+
+    .room-detail-table th {
+        background: #17365f;
+        color: white;
+        padding: 14px;
+        text-align: left;
+        font-size: 14px;
+    }
+
+    .room-detail-table td {
+        padding: 15px 14px;
+        border-bottom: 1px solid #e2e8f0;
+        color: #334155;
+        font-size: 14px;
+    }
+
+    .room-detail-table tr:hover {
+        background: #f8fafc;
+    }
+
+    .room-empty {
+        background: #f8fafc;
+        color: #64748b;
+        padding: 22px;
+        border-radius: 8px;
+        text-align: center;
+    }
+
+    .room-detail-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 25px;
+    }
+
+    .room-detail-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #2563b8;
+        color: white !important;
+        padding: 11px 17px;
+        border-radius: 8px;
+        text-decoration: none !important;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .room-detail-btn:hover {
+        background: #17365f;
+    }
+
+    .room-detail-btn.secondary {
+        background: #e8eef6;
+        color: #17365f !important;
+    }
+
+    @media (max-width: 900px) {
+
+        .room-detail-stats,
+        .room-info-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+    }
+
+    @media (max-width: 600px) {
+
+        .room-detail-stats,
+        .room-info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .room-detail-card {
+            padding: 18px;
+        }
+
+        .room-detail-banner {
+            padding: 22px;
+        }
+
+    }
+
+</style>
+
+
+<div class="room-detail-wrapper">
+
+    <!-- PAGE BANNER -->
+
+    <div class="room-detail-banner">
+
+        <h2>
+            <i class="fa-solid fa-door-open"></i>
+            Room Details
+        </h2>
+
+        <p>
+            View hostel room information, occupancy,
+            current occupants and allocation history.
+        </p>
+
+    </div>
+
+
+    <!-- ROOM STATISTICS -->
+
+    <div class="room-detail-stats">
+
+        <div class="room-stat-card">
+
+            <div class="room-stat-icon">
+                <i class="fa-solid fa-bed"></i>
+            </div>
+
+            <div>
+
+                <h3>Room Capacity</h3>
+
+                <strong>{{ room.capacity }}</strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="room-stat-card">
+
+            <div class="room-stat-icon">
+                <i class="fa-solid fa-users"></i>
+            </div>
+
+            <div>
+
+                <h3>Occupied Beds</h3>
+
+                <strong>{{ occupied }}</strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="room-stat-card">
+
+            <div class="room-stat-icon">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+
+            <div>
+
+                <h3>Available Beds</h3>
+
+                <strong style="color: #15803d;">
+                    {{ available_beds }}
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ROOM INFORMATION -->
+
+    <div class="room-detail-card">
+
+        <h3>
+            <i class="fa-solid fa-circle-info"></i>
+            Room Information
+        </h3>
+
+        <div class="room-info-grid">
+
+            <div class="room-info-item">
+
+                <div class="room-info-label">
+                    Room Number
+                </div>
+
+                <div class="room-info-value">
+                    {{ room.room_number }}
+                </div>
+
+            </div>
+
+
+            <div class="room-info-item">
+
+                <div class="room-info-label">
+                    Hostel Building
+                </div>
+
+                <div class="room-info-value">
+                    {{ room.building.name }}
+                </div>
+
+            </div>
+
+
+            <div class="room-info-item">
+
+                <div class="room-info-label">
+                    Building Location
+                </div>
+
+                <div class="room-info-value">
+                    {{ room.building.location }}
+                </div>
+
+            </div>
+
+
+            <div class="room-info-item">
+
+                <div class="room-info-label">
+                    Room Type
+                </div>
+
+                <div class="room-info-value">
+                    {{ room.room_type }}
+                </div>
+
+            </div>
+
+
+            <div class="room-info-item">
+
+                <div class="room-info-label">
+                    Total Capacity
+                </div>
+
+                <div class="room-info-value">
+                    {{ room.capacity }} Beds
+                </div>
+
+            </div>
+
+
+            <div class="room-info-item">
+
+                <div class="room-info-label">
+                    Room Status
+                </div>
+
+                {% if is_full %}
+
+                    <span class="room-status room-full">
+                        Fully Occupied
+                    </span>
+
+                {% else %}
+
+                    <span class="room-status room-available">
+                        Available
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% if occupied > room.capacity %}
+
+            <div class="room-warning">
+
+                Room occupancy exceeds its capacity.
+                Please review the allocation records.
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ROOM OCCUPANCY -->
+
+    <div class="room-detail-card">
+
+        <h3>
+            <i class="fa-solid fa-bed"></i>
+            Room Occupancy
+        </h3>
+
+        <div class="room-occupancy">
+
+            <div class="occupancy-item occupied-item">
+
+                <i class="fa-solid fa-bed"></i>
+
+                <strong>{{ occupied }} Occupied</strong>
+
+            </div>
+
+            <div class="occupancy-item available-item">
+
+                <i class="fa-solid fa-bed"></i>
+
+                <strong>{{ available_beds }} Available</strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- CURRENT OCCUPANTS -->
+
+    <div class="room-detail-card">
+
+        <h3>
+            <i class="fa-solid fa-users"></i>
+            Current Occupants
+        </h3>
+
+        {% if active_allocations %}
+
+            <div class="room-table-wrapper">
+
+                <table class="room-detail-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>No.</th>
+                            <th>Student ID</th>
+                            <th>Student Name</th>
+                            <th>Check-in</th>
+                            <th>Expected Check-out</th>
+                            <th>Actions</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for allocation in active_allocations %}
+
+                        <tr>
+
+                            <td>{{ forloop.counter }}</td>
+
+                            <td>
+                                {{ allocation.student.student_id }}
+                            </td>
+
+                            <td>
+                                {{ allocation.student.full_name }}
+                            </td>
+
+                            <td>
+                                {{ allocation.check_in|date:"d M Y" }}
+                            </td>
+
+                            <td>
+
+                                {% if allocation.check_out %}
+
+                                    {{ allocation.check_out|date:"d M Y" }}
+
+                                {% else %}
+
+                                    Not Scheduled
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <a href="{% url 'student_detail' allocation.student.id %}"
+                                   class="room-detail-btn">
+
+                                    <i class="fa-solid fa-eye"></i>
+                                    View Student
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="room-empty">
+
+                No students are currently allocated to this room.
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ALLOCATION HISTORY -->
+
+    <div class="room-detail-card">
+
+        <h3>
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            Allocation History
+        </h3>
+
+        <p style="color: #64748b; margin-bottom: 20px;">
+
+            Total allocation records: {{ allocation_count }}
+
+        </p>
+
+        {% if allocation_history %}
+
+            <div class="room-table-wrapper">
+
+                <table class="room-detail-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>No.</th>
+                            <th>Student ID</th>
+                            <th>Student Name</th>
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Status</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for allocation in allocation_history %}
+
+                        <tr>
+
+                            <td>{{ forloop.counter }}</td>
+
+                            <td>
+                                {{ allocation.student.student_id }}
+                            </td>
+
+                            <td>
+                                {{ allocation.student.full_name }}
+                            </td>
+
+                            <td>
+                                {{ allocation.check_in|date:"d M Y" }}
+                            </td>
+
+                            <td>
+                                {{ allocation.check_out|date:"d M Y"|default:"Not Recorded" }}
+                            </td>
+
+                            <td>
+
+                                <span class="room-status room-inactive">
+
+                                    Checked Out
+
+                                </span>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="room-empty">
+
+                No previous allocation records found.
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ACTION BUTTONS -->
+
+    <div class="room-detail-actions">
+
+        {% if not is_full %}
+
+            <a href="{% url 'add_allocation' %}"
+               class="room-detail-btn">
+
+                <i class="fa-solid fa-plus"></i>
+                Allocate Room
+
+            </a>
+
+        {% endif %}
+
+
+        <a href="{% url 'room_list' %}"
+           class="room-detail-btn secondary">
+
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to Rooms
+
+        </a>
+
+
+        <a href="{% url 'hostel_dashboard' %}"
+           class="room-detail-btn secondary">
+
+            <i class="fa-solid fa-building"></i>
+            Hostel Dashboard
+
+        </a>
+
+
+        <a href="{% url 'dashboard' %}"
+           class="room-detail-btn secondary">
+
+            <i class="fa-solid fa-house"></i>
+            Main Dashboard
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

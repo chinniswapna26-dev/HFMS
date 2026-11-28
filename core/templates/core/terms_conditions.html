@@ -1,0 +1,123 @@
+{% extends "core/legal_base.html" %}
+
+{% block title %}Terms and Conditions | HFMS{% endblock %}
+
+{% block content %}
+
+<section class="legal-banner">
+
+    <h1>Terms and Conditions</h1>
+
+    <p>Hostel and Campus Facility Management System</p>
+
+    <p>Agreement Version: 1.0</p>
+
+</section>
+
+<section class="legal-content">
+
+    <h2>1. Acceptance of Terms</h2>
+
+    <p>
+        Users accessing HFMS are expected to follow these
+        terms and applicable campus policies.
+    </p>
+
+    <h2>2. Account Responsibility</h2>
+
+    <ul>
+        <li>Keep login credentials confidential.</li>
+        <li>Provide accurate information.</li>
+        <li>Do not share accounts with unauthorized persons.</li>
+        <li>Report suspected unauthorized account activity.</li>
+    </ul>
+
+    <h2>3. Authorized Access</h2>
+
+    <p>
+        Administrators manage system-wide operations.
+        Staff members operate within their assigned
+        departments. Students access permitted services
+        and their own protected records.
+    </p>
+
+    <h2>4. Acceptable Use Policy</h2>
+
+    <p>The following unauthorized activities are prohibited:</p>
+
+    <ul>
+        <li>Accessing another user's confidential records.</li>
+        <li>Automated scraping of protected information.</li>
+        <li>Unauthorized reverse engineering.</li>
+        <li>Unauthorized vulnerability probing.</li>
+        <li>Submitting malicious payloads.</li>
+        <li>Altering or destroying records without permission.</li>
+        <li>Misusing campus services or submitting false information.</li>
+    </ul>
+
+    <h2>5. Intellectual Property</h2>
+
+    <p>
+        Application source code, original designs and
+        project documentation remain subject to the
+        rights of their respective creators and applicable
+        institutional intellectual property policies.
+    </p>
+
+    <h2>6. Privacy and Data Protection</h2>
+
+    <p>
+        Personal information is handled according to the
+        application's
+        <a href="{% url 'privacy_policy' %}">Privacy Policy</a>.
+    </p>
+
+    <h2>7. Service Availability</h2>
+
+    <p>
+        HFMS is provided on an as-is basis for academic
+        demonstration. Temporary interruptions may occur
+        because of maintenance, hosting or network issues.
+    </p>
+
+    <h2>8. Limitation of Liability</h2>
+
+    <p>
+        To the extent permitted by applicable law,
+        the project developer is not responsible for
+        losses arising solely from unforeseen network
+        interruptions or unauthorized misuse.
+        Mandatory statutory rights remain unaffected.
+    </p>
+
+    <h2>9. Account Suspension</h2>
+
+    <p>
+        Authorized administrators may restrict accounts
+        where necessary to address security incidents
+        or violations of permitted use.
+    </p>
+
+    <h2>10. Governing Law and Jurisdiction</h2>
+
+    <p>
+        These terms are governed by applicable Indian law.
+        Subject to mandatory legal rights, disputes shall
+        fall within the jurisdiction of competent courts
+        in Bengaluru, Karnataka, India.
+    </p>
+
+    <h2>11. Changes to Terms</h2>
+
+    <p>
+        These terms may be revised to reflect changes
+        in application functionality or approved policies.
+    </p>
+
+    <a href="{% url 'landing_page' %}" class="legal-btn">
+        Back to Home
+    </a>
+
+</section>
+
+{% endblock %}

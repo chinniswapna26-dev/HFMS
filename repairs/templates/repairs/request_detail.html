@@ -1,0 +1,602 @@
+{% extends "core/base.html" %}
+
+{% block title %}Maintenance Request Details | HFMS{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .rd-container {
+        max-width: 1400px;
+        margin: auto;
+        color: #1e293b;
+    }
+
+    .rd-banner {
+        background: linear-gradient(135deg, #173f72, #2864a5);
+        color: white;
+        padding: 28px;
+        border-radius: 12px;
+        margin-bottom: 24px;
+    }
+
+    .rd-banner h1 {
+        margin: 0 0 10px;
+        font-size: 28px;
+    }
+
+    .rd-banner p {
+        margin: 0;
+        color: #dbeafe;
+    }
+
+    .rd-profile {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        background: #e7effc;
+        padding: 22px;
+        border-radius: 12px;
+        margin-bottom: 24px;
+    }
+
+    .rd-avatar {
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        background: #245eb2;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        flex-shrink: 0;
+    }
+
+    .rd-profile h2 {
+        color: #17365f;
+        margin: 0 0 8px;
+    }
+
+    .rd-profile p {
+        color: #64748b;
+        margin: 0;
+    }
+
+    .rd-panel {
+        background: white;
+        padding: 24px;
+        border: 1px solid #dfe7f1;
+        border-radius: 12px;
+        margin-bottom: 24px;
+    }
+
+    .rd-panel h2 {
+        color: #17365f;
+        font-size: 21px;
+        margin: 0 0 20px;
+    }
+
+    .rd-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .rd-item {
+        background: #f5f8fc;
+        border: 1px solid #e1e8f2;
+        padding: 18px;
+        border-radius: 9px;
+        overflow-wrap: anywhere;
+    }
+
+    .rd-label {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+
+    .rd-value {
+        color: #17365f;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .rd-status {
+        display: inline-block;
+        padding: 8px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    .rd-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .rd-progress {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .rd-completed {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .rd-default {
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .rd-description {
+        background: #f8fafc;
+        border-left: 4px solid #245eb2;
+        padding: 20px;
+        border-radius: 8px;
+        line-height: 1.8;
+        color: #334155;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .rd-notice {
+        padding: 18px;
+        border-radius: 9px;
+        margin-bottom: 24px;
+        line-height: 1.7;
+    }
+
+    .rd-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .rd-actions form {
+        margin: 0;
+    }
+
+    .rd-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 18px;
+        background: #1769c2;
+        color: white;
+        border: none;
+        border-radius: 7px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .rd-btn:hover {
+        background: #10539c;
+        color: white;
+    }
+
+    .rd-delete {
+        background: #dc2626;
+    }
+
+    .rd-delete:hover {
+        background: #b91c1c;
+    }
+
+    .rd-secondary {
+        background: #eef3f9;
+        color: #17365f;
+        border: 1px solid #d8e2ef;
+    }
+
+    .rd-secondary:hover {
+        background: #dfe9f5;
+        color: #17365f;
+    }
+
+    @media (max-width: 850px) {
+        .rd-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 550px) {
+
+        .rd-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .rd-banner {
+            padding: 20px;
+        }
+
+        .rd-banner h1 {
+            font-size: 23px;
+        }
+
+        .rd-panel {
+            padding: 18px;
+        }
+
+        .rd-actions {
+            flex-direction: column;
+        }
+
+        .rd-btn {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+
+</style>
+
+<div class="rd-container">
+
+    <!-- PAGE BANNER -->
+
+    <section class="rd-banner">
+
+        <h1>
+
+            <i class="fas fa-tools"></i>
+
+            {% if is_student %}
+                My Complaint Details
+            {% else %}
+                Maintenance Request Details
+            {% endif %}
+
+        </h1>
+
+        <p>
+            View complaint information, assigned staff
+            and maintenance progress.
+        </p>
+
+    </section>
+
+
+    <!-- REQUEST PROFILE -->
+
+    <section class="rd-profile">
+
+        <div class="rd-avatar">
+            <i class="fas fa-tools"></i>
+        </div>
+
+        <div>
+
+            <h2>{{ item.get_category_display }}</h2>
+
+            <p>Maintenance Request #{{ item.id }}</p>
+
+        </div>
+
+    </section>
+
+
+    <!-- REQUEST INFORMATION -->
+
+    <section class="rd-panel">
+
+        <h2>
+            <i class="fas fa-info-circle"></i>
+            Request Information
+        </h2>
+
+        <div class="rd-grid">
+
+            <div class="rd-item">
+                <div class="rd-label">Request ID</div>
+                <div class="rd-value">#{{ item.id }}</div>
+            </div>
+
+            <div class="rd-item">
+                <div class="rd-label">Category</div>
+                <div class="rd-value">{{ item.get_category_display }}</div>
+            </div>
+
+            <div class="rd-item">
+                <div class="rd-label">Submitted On</div>
+                <div class="rd-value">
+                    {{ item.created_at|date:"d M Y, h:i A" }}
+                </div>
+            </div>
+
+            <div class="rd-item">
+
+                <div class="rd-label">Current Status</div>
+
+                {% if item.status == "Pending" %}
+
+                    <span class="rd-status rd-pending">
+                        Pending
+                    </span>
+
+                {% elif item.status == "In Progress" %}
+
+                    <span class="rd-status rd-progress">
+                        In Progress
+                    </span>
+
+                {% elif item.status == "Completed" %}
+
+                    <span class="rd-status rd-completed">
+                        Completed
+                    </span>
+
+                {% else %}
+
+                    <span class="rd-status rd-default">
+                        {{ item.status }}
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- COMPLAINT DESCRIPTION -->
+
+    <section class="rd-panel">
+
+        <h2>
+            <i class="fas fa-clipboard-list"></i>
+            Complaint Description
+        </h2>
+
+        <div class="rd-description">{{ item.description }}</div>
+
+    </section>
+
+
+    <!-- STUDENT INFORMATION -->
+
+    <section class="rd-panel">
+
+        <h2>
+            <i class="fas fa-user-graduate"></i>
+            Student Information
+        </h2>
+
+        <div class="rd-grid">
+
+            <div class="rd-item">
+                <div class="rd-label">Student Name</div>
+                <div class="rd-value">{{ student.full_name }}</div>
+            </div>
+
+            <div class="rd-item">
+                <div class="rd-label">Student ID</div>
+                <div class="rd-value">{{ student.student_id }}</div>
+            </div>
+
+            <div class="rd-item">
+                <div class="rd-label">Course</div>
+                <div class="rd-value">{{ student.course }}</div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ROOM INFORMATION -->
+
+    <section class="rd-panel">
+
+        <h2>
+            <i class="fas fa-building"></i>
+            Hostel and Room Information
+        </h2>
+
+        <div class="rd-grid">
+
+            <div class="rd-item">
+                <div class="rd-label">Hostel Building</div>
+                <div class="rd-value">{{ building.name }}</div>
+            </div>
+
+            <div class="rd-item">
+                <div class="rd-label">Location</div>
+                <div class="rd-value">{{ building.location }}</div>
+            </div>
+
+            <div class="rd-item">
+                <div class="rd-label">Room Number</div>
+                <div class="rd-value">{{ room.room_number }}</div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ASSIGNED STAFF -->
+
+    <section class="rd-panel">
+
+        <h2>
+            <i class="fas fa-user-cog"></i>
+            Assigned Maintenance Staff
+        </h2>
+
+        {% if assigned_staff %}
+
+            <div class="rd-grid">
+
+                <div class="rd-item">
+                    <div class="rd-label">Staff Name</div>
+                    <div class="rd-value">{{ assigned_staff.name }}</div>
+                </div>
+
+                <div class="rd-item">
+                    <div class="rd-label">Specialization</div>
+                    <div class="rd-value">{{ assigned_staff.specialization }}</div>
+                </div>
+
+                {% if not is_student %}
+
+                    <div class="rd-item">
+                        <div class="rd-label">Phone Number</div>
+                        <div class="rd-value">{{ assigned_staff.phone }}</div>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        {% else %}
+
+            <div class="rd-notice rd-default">
+                Maintenance staff has not been assigned yet.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- STATUS INFORMATION -->
+
+    {% if item.status == "Pending" %}
+
+        <div class="rd-notice rd-pending">
+
+            <i class="fas fa-clock"></i>
+
+            This complaint is waiting for review or maintenance work.
+
+        </div>
+
+    {% elif item.status == "In Progress" %}
+
+        <div class="rd-notice rd-progress">
+
+            <i class="fas fa-tools"></i>
+
+            The maintenance team is currently handling this complaint.
+
+        </div>
+
+    {% elif item.status == "Completed" %}
+
+        <div class="rd-notice rd-completed">
+
+            <i class="fas fa-check-circle"></i>
+
+            The maintenance team has marked this complaint as resolved.
+
+        </div>
+
+    {% endif %}
+
+
+    {% if is_student %}
+
+        <div class="rd-notice rd-progress">
+
+            <i class="fas fa-lock"></i>
+
+            You can view and track your complaint.
+            Only authorized staff can update its status.
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- ACTION BUTTONS -->
+
+    <section class="rd-panel">
+
+        <h2>Available Actions</h2>
+
+        <div class="rd-actions">
+
+            {% if can_edit %}
+
+                <a href="{% url 'edit_request' item.id %}"
+                   class="rd-btn">
+
+                    <i class="fas fa-edit"></i>
+                    Edit Request
+
+                </a>
+
+            {% endif %}
+
+
+            {% if can_delete %}
+
+                <form method="POST"
+                      action="{% url 'delete_request' item.id %}"
+                      onsubmit="return confirm('Delete this maintenance request?');">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="rd-btn rd-delete">
+
+                        <i class="fas fa-trash"></i>
+                        Delete Request
+
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+
+            <a href="{% url 'request_list' %}"
+               class="rd-btn rd-secondary">
+
+                <i class="fas fa-arrow-left"></i>
+
+                {% if is_student %}
+                    Back to My Complaints
+                {% else %}
+                    Back to Requests
+                {% endif %}
+
+            </a>
+
+
+            <a href="{% url 'repairs_dashboard' %}"
+               class="rd-btn rd-secondary">
+
+                <i class="fas fa-tools"></i>
+
+                {% if is_student %}
+                    My Repairs
+                {% else %}
+                    Repairs Dashboard
+                {% endif %}
+
+            </a>
+
+
+            <a href="{% url 'dashboard' %}"
+               class="rd-btn rd-secondary">
+
+                <i class="fas fa-home"></i>
+                Main Dashboard
+
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

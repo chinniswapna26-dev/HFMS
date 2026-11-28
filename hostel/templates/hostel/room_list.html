@@ -1,0 +1,824 @@
+{% extends "core/base.html" %}
+
+{% block title %}Room Availability | HFMS{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .room-container {
+        max-width: 1500px;
+        margin: 0 auto;
+    }
+
+    /* BANNER */
+
+    .room-banner {
+        background: linear-gradient(120deg, #173f72, #2864a5);
+        color: white;
+        padding: 30px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        margin-bottom: 25px;
+    }
+
+    .room-banner i {
+        font-size: 45px;
+    }
+
+    .room-banner h1 {
+        margin: 0 0 10px;
+        font-size: 30px;
+    }
+
+    .room-banner p {
+        margin: 0;
+        font-size: 15px;
+    }
+
+    /* MAIN PANEL */
+
+    .room-panel {
+        background: white;
+        padding: 25px;
+        border-radius: 14px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    }
+
+    .room-heading {
+        color: #17365f;
+        margin: 0 0 10px;
+        font-size: 25px;
+    }
+
+    .room-subtitle {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 25px;
+    }
+
+    /* BUTTONS */
+
+    .room-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 25px;
+    }
+
+    .room-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 17px;
+        border-radius: 7px;
+        text-decoration: none;
+        color: white;
+        background: #1769c2;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .room-btn:hover {
+        background: #10539c;
+        color: white;
+    }
+
+    .room-btn-secondary {
+        background: #eef3f9;
+        color: #17365f;
+        border: 1px solid #d8e2ef;
+    }
+
+    .room-btn-secondary:hover {
+        background: #dfe9f5;
+        color: #17365f;
+    }
+
+    /* SEARCH AND FILTER PANEL */
+
+    .room-filter-panel {
+        background: #f8fbff;
+        border: 1px solid #dfe8f5;
+        padding: 22px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+    }
+
+    .room-filter-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 18px;
+        font-weight: 600;
+        color: #17365f;
+        margin-bottom: 20px;
+    }
+
+    .room-filter-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .room-filter-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .room-filter-field label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #40536b;
+    }
+
+    .room-filter-field input,
+    .room-filter-field select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 13px;
+        border: 1px solid #d6e0ed;
+        border-radius: 8px;
+        font-size: 14px;
+        background: white;
+        color: #334155;
+        outline: none;
+    }
+
+    .room-filter-field input:focus,
+    .room-filter-field select:focus {
+        border-color: #1769c2;
+        box-shadow: 0 0 0 3px rgba(23, 105, 194, 0.1);
+    }
+
+    .room-filter-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .room-result-count {
+        color: #64748b;
+        font-size: 14px;
+        margin-top: 20px;
+    }
+
+    .room-result-count strong {
+        color: #1769c2;
+    }
+
+    /* ROOM TABLE */
+
+    .room-table-wrapper {
+        overflow-x: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+    }
+
+    .room-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1000px;
+    }
+
+    .room-table th,
+    .room-table td {
+        padding: 15px 13px;
+        border-bottom: 1px solid #e2e8f0;
+        text-align: left;
+        font-size: 14px;
+    }
+
+    .room-table th {
+        background: #17365f;
+        color: white;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .room-table td {
+        color: #40536b;
+    }
+
+    .room-table tbody tr:hover {
+        background: #f7faff;
+    }
+
+    .room-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* ROOM STATUS */
+
+    .room-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .room-available {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .room-full {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .available-beds {
+        color: #15803d;
+        font-weight: bold;
+    }
+
+    .no-beds {
+        color: #dc2626;
+        font-weight: bold;
+    }
+
+    /* EMPTY TABLE */
+
+    .room-empty {
+        text-align: center !important;
+        padding: 35px !important;
+        color: #64748b !important;
+        line-height: 1.8;
+    }
+
+    .room-empty a {
+        color: #1769c2;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    /* MESSAGES */
+
+    .room-message {
+        padding: 13px 16px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        background: #eaf4ff;
+        color: #174d83;
+    }
+
+    .room-message.success {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .room-message.error {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .room-message.warning {
+        background: #fff7df;
+        color: #805b0b;
+    }
+
+    /* RESPONSIVE DESIGN */
+
+    @media (max-width: 700px) {
+
+        .room-filter-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .room-panel {
+            padding: 18px;
+        }
+
+        .room-banner {
+            padding: 22px;
+            gap: 15px;
+        }
+
+        .room-banner h1 {
+            font-size: 23px;
+        }
+
+        .room-banner i {
+            font-size: 32px;
+        }
+
+    }
+
+</style>
+
+
+<div class="room-container">
+
+    <!-- ROOM AVAILABILITY BANNER -->
+
+    <section class="room-banner">
+
+        <i class="fa-solid fa-bed"></i>
+
+        <div>
+
+            <h1>Room Availability</h1>
+
+            <p>
+                Hostel &amp; Campus Facility Management System
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- MAIN PANEL -->
+
+    <section class="room-panel">
+
+        <h2 class="room-heading">
+
+            Hostel Rooms
+
+        </h2>
+
+        <p class="room-subtitle">
+
+            View hostel rooms, occupied beds,
+            available beds and room availability.
+
+        </p>
+
+
+        <!-- MESSAGES -->
+
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div class="room-message {{ message.tags }}">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+
+        <!-- MANAGEMENT BUTTONS -->
+
+        <div class="room-actions">
+
+            {% if user.is_superuser or user.profile.role == "Admin" %}
+
+                <a href="{% url 'add_room' %}"
+                   class="room-btn">
+
+                    <i class="fa-solid fa-plus"></i>
+
+                    Add Room
+
+                </a>
+
+                <a href="{% url 'add_building' %}"
+                   class="room-btn">
+
+                    <i class="fa-solid fa-building"></i>
+
+                    Add Building
+
+                </a>
+
+            {% endif %}
+
+
+            {% if user.is_superuser or user.profile.role == "Admin" or user.profile.role == "Staff" %}
+
+                <a href="{% url 'allocation_list' %}"
+                   class="room-btn">
+
+                    <i class="fa-solid fa-bed"></i>
+
+                    Room Allocations
+
+                </a>
+
+            {% endif %}
+
+
+            <a href="{% url 'hostel_dashboard' %}"
+               class="room-btn room-btn-secondary">
+
+                <i class="fa-solid fa-arrow-left"></i>
+
+                Back to Hostel
+
+            </a>
+
+        </div>
+
+
+        <!-- SEARCH AND FILTER PANEL -->
+
+        <div class="room-filter-panel">
+
+            <div class="room-filter-title">
+
+                <i class="fa-solid fa-filter"></i>
+
+                Search and Filter Rooms
+
+            </div>
+
+
+            <form method="GET"
+                  action="{% url 'room_list' %}">
+
+                <div class="room-filter-grid">
+
+
+                    <!-- SEARCH ROOM -->
+
+                    <div class="room-filter-field">
+
+                        <label for="roomSearch">
+
+                            Search Rooms
+
+                        </label>
+
+                        <input
+                            type="text"
+                            id="roomSearch"
+                            name="search"
+                            placeholder="Search room number or building..."
+                            value="{{ search_query }}"
+                        >
+
+                    </div>
+
+
+                    <!-- BUILDING FILTER -->
+
+                    <div class="room-filter-field">
+
+                        <label for="buildingFilter">
+
+                            Hostel Building
+
+                        </label>
+
+                        <select
+                            name="building"
+                            id="buildingFilter">
+
+                            <option value="">
+
+                                All Buildings
+
+                            </option>
+
+                            {% for building in buildings %}
+
+                                <option value="{{ building.id }}"
+                                    {% if selected_building == building.id|stringformat:"s" %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ building.name }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- ROOM TYPE FILTER -->
+
+                    <div class="room-filter-field">
+
+                        <label for="roomTypeFilter">
+
+                            Room Type
+
+                        </label>
+
+                        <select
+                            name="room_type"
+                            id="roomTypeFilter">
+
+                            <option value="">
+
+                                All Room Types
+
+                            </option>
+
+                            {% for room_type in room_types %}
+
+                                <option value="{{ room_type }}"
+                                    {% if selected_room_type == room_type %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ room_type }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- AVAILABILITY FILTER -->
+
+                    <div class="room-filter-field">
+
+                        <label for="availabilityFilter">
+
+                            Availability Status
+
+                        </label>
+
+                        <select
+                            name="availability"
+                            id="availabilityFilter">
+
+                            <option value="">
+
+                                All Availability
+
+                            </option>
+
+                            <option value="available"
+                                {% if selected_availability == "available" %}
+                                    selected
+                                {% endif %}>
+
+                                Available Rooms
+
+                            </option>
+
+                            <option value="full"
+                                {% if selected_availability == "full" %}
+                                    selected
+                                {% endif %}>
+
+                                Full Rooms
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- FILTER BUTTONS -->
+
+                <div class="room-filter-buttons">
+
+                    <button type="submit"
+                            class="room-btn">
+
+                        <i class="fa-solid fa-magnifying-glass"></i>
+
+                        Apply Filters
+
+                    </button>
+
+
+                    <a href="{% url 'room_list' %}"
+                       class="room-btn room-btn-secondary">
+
+                        <i class="fa-solid fa-rotate-left"></i>
+
+                        Clear Filters
+
+                    </a>
+
+                </div>
+
+            </form>
+
+
+            <!-- FILTERED RESULT COUNT -->
+
+            <div class="room-result-count">
+
+                <i class="fa-solid fa-circle-info"></i>
+
+                Found
+
+                <strong>{{ filtered_count }}</strong>
+
+                room{{ filtered_count|pluralize }}.
+
+            </div>
+
+        </div>
+
+
+        <!-- ROOM TABLE -->
+
+        <div class="room-table-wrapper">
+
+            <table class="room-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>No.</th>
+
+                        <th>Building</th>
+
+                        <th>Room Number</th>
+
+                        <th>Room Type</th>
+
+                        <th>Capacity</th>
+
+                        <th>Occupied Beds</th>
+
+                        <th>Available Beds</th>
+
+                        <th>Status</th>
+<th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for item in room_data %}
+
+                        <tr>
+
+                            <td>
+
+                                {{ forloop.counter }}
+
+                            </td>
+
+                            <td>
+
+                                {{ item.room.building.name }}
+
+                            </td>
+
+                            <td>
+
+                                {{ item.room.room_number }}
+
+                            </td>
+
+                            <td>
+
+                                {{ item.room.room_type }}
+
+                            </td>
+
+                            <td>
+
+                                {{ item.room.capacity }}
+
+                            </td>
+
+                            <td>
+
+                                {{ item.occupied }}
+
+                            </td>
+
+                            <td>
+
+                                {% if item.is_full %}
+
+                                    <span class="no-beds">
+
+                                        {{ item.available_beds }}
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="available-beds">
+
+                                        {{ item.available_beds }}
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if item.is_full %}
+
+                                    <span class="room-status room-full">
+
+                                        <i class="fa-solid fa-circle-xmark"></i>
+
+                                        Full
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="room-status room-available">
+
+                                        <i class="fa-solid fa-circle-check"></i>
+
+                                        Available
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        
+<td>
+    <a href="{% url 'room_detail' item.room.id %}"
+       class="room-btn"
+       style="white-space: nowrap;">
+        <i class="fa-solid fa-eye"></i>
+        View Details
+    </a>
+</td>
+</tr>
+
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="9"
+                                class="room-empty">
+
+                                {% if search_query or selected_building or selected_room_type or selected_availability %}
+
+                                    No rooms found matching your filters.
+
+                                    <br>
+
+                                    <a href="{% url 'room_list' %}">
+
+                                        Clear filters and view all rooms
+
+                                    </a>
+
+                                {% else %}
+
+                                    No hostel rooms have been added yet.
+
+                                    {% if user.is_superuser or user.profile.role == "Admin" %}
+
+                                        <br>
+
+                                        <a href="{% url 'add_room' %}">
+
+                                            Add your first room
+
+                                        </a>
+
+                                    {% endif %}
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

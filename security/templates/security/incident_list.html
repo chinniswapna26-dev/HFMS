@@ -1,0 +1,598 @@
+{% extends "core/base.html" %}
+
+{% block title %}Security Incidents | HFMS{% endblock %}
+
+{% block content %}
+
+<style>
+    .incident-container {
+        width: 100%;
+        color: #1e293b;
+    }
+
+    .incident-banner {
+        background: linear-gradient(135deg, #173f72, #2864a5);
+        color: white;
+        padding: 28px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+    }
+
+    .incident-banner h1 {
+        margin: 0 0 8px;
+        font-size: 28px;
+    }
+
+    .incident-banner p {
+        margin: 0;
+        color: #dbeafe;
+    }
+
+    .incident-panel {
+        background: white;
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, 0.06);
+    }
+
+    .incident-heading {
+        margin-bottom: 22px;
+    }
+
+    .incident-heading h2 {
+        color: #17365f;
+        margin: 0 0 8px;
+    }
+
+    .incident-heading p {
+        color: #64748b;
+        margin: 0;
+    }
+
+    .incident-filter-panel {
+        background: #f8fbff;
+        border: 1px solid #dbe5f1;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 22px;
+    }
+
+    .incident-filter-panel h3 {
+        color: #17365f;
+        margin: 0 0 18px;
+    }
+
+    .incident-filter-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+        gap: 15px;
+    }
+
+    .incident-field label {
+        display: block;
+        font-size: 14px;
+        font-weight: bold;
+        color: #334155;
+        margin-bottom: 8px;
+    }
+
+    .incident-field input,
+    .incident-field select {
+        width: 100%;
+        padding: 11px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        background: white;
+        color: #1e293b;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+
+    .incident-field input:focus,
+    .incident-field select:focus {
+        outline: none;
+        border-color: #1769c2;
+        box-shadow: 0 0 0 3px rgba(23, 105, 194, 0.1);
+    }
+
+    .incident-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        background: #1769c2;
+        color: white;
+        padding: 11px 16px;
+        border: none;
+        border-radius: 7px;
+        text-decoration: none;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .incident-btn:hover {
+        background: #12549c;
+        color: white;
+    }
+
+    .incident-secondary {
+        background: #eef3f9;
+        color: #17365f;
+    }
+
+    .incident-secondary:hover {
+        background: #dbe5f1;
+        color: #17365f;
+    }
+
+    .incident-filter-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+    }
+
+    .incident-count {
+        color: #475569;
+        font-size: 14px;
+        margin-bottom: 16px;
+    }
+
+    .incident-count strong {
+        color: #17365f;
+    }
+
+    .incident-table-wrapper {
+        overflow-x: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+    }
+
+    .incident-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 950px;
+    }
+
+    .incident-table th {
+        background: #17365f;
+        color: white;
+        padding: 14px;
+        text-align: left;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    .incident-table td {
+        padding: 14px;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    .incident-table tr:hover td {
+        background: #f8fafc;
+    }
+
+    .incident-description {
+        min-width: 220px;
+        overflow-wrap: anywhere;
+        line-height: 1.6;
+    }
+
+    .incident-type {
+        display: inline-block;
+        background: #dbeafe;
+        color: #1e40af;
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .incident-status {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        white-space: nowrap;
+    }
+
+    .status-reported {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-progress {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .status-resolved {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-default {
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .incident-empty {
+        text-align: center;
+        padding: 35px !important;
+        color: #64748b;
+    }
+
+    .incident-bottom {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 24px;
+    }
+
+    @media (max-width: 1100px) {
+        .incident-filter-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .incident-filter-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .incident-panel {
+            padding: 16px;
+        }
+
+        .incident-banner {
+            padding: 20px;
+        }
+    }
+</style>
+
+
+<div class="incident-container">
+
+    <!-- Page Banner -->
+
+    <div class="incident-banner">
+
+        <h1>
+            <i class="fas fa-shield-alt"></i>
+            Security Incidents
+        </h1>
+
+        <p>
+            Monitor and review reported campus security incidents.
+        </p>
+
+    </div>
+
+
+    <div class="incident-panel">
+
+        <!-- Page Heading -->
+
+        <div class="incident-heading">
+
+            <h2>Incident Records</h2>
+
+            <p>
+                View, search and filter reported security incidents.
+            </p>
+
+        </div>
+
+
+        <!-- Search and Filters -->
+
+        <div class="incident-filter-panel">
+
+            <h3>
+                <i class="fas fa-filter"></i>
+                Search &amp; Filter Incidents
+            </h3>
+
+            <form method="GET"
+                  action="{% url 'incident_list' %}">
+
+                <div class="incident-filter-grid">
+
+                    <!-- Search -->
+
+                    <div class="incident-field">
+
+                        <label for="incidentSearch">
+                            Search Incidents
+                        </label>
+
+                        <input type="text"
+                               id="incidentSearch"
+                               name="search"
+                               value="{{ search_query }}"
+                               placeholder="Incident type or description">
+
+                    </div>
+
+
+                    <!-- Incident Type Filter -->
+
+                    <div class="incident-field">
+
+                        <label for="incidentType">
+                            Incident Type
+                        </label>
+
+                        <select name="incident_type"
+                                id="incidentType">
+
+                            <option value="">
+                                All Types
+                            </option>
+
+                            {% for value, label in incident_types %}
+
+                                <option value="{{ value }}"
+                                    {% if selected_incident_type == value %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ label }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- Status Filter -->
+
+                    <div class="incident-field">
+
+                        <label for="incidentStatus">
+                            Status
+                        </label>
+
+                        <select name="status"
+                                id="incidentStatus">
+
+                            <option value="">
+                                All Statuses
+                            </option>
+
+                            {% for status in statuses %}
+
+                                <option value="{{ status }}"
+                                    {% if selected_status == status %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ status }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- Date Filter -->
+
+                    <div class="incident-field">
+
+                        <label for="incidentDate">
+                            Reported Date
+                        </label>
+
+                        <input type="date"
+                               id="incidentDate"
+                               name="date"
+                               value="{{ selected_date }}">
+
+                    </div>
+
+                </div>
+
+
+                <!-- Filter Buttons -->
+
+                <div class="incident-filter-actions">
+
+                    <button type="submit"
+                            class="incident-btn">
+
+                        <i class="fas fa-search"></i>
+                        Apply Filters
+
+                    </button>
+
+                    <a href="{% url 'incident_list' %}"
+                       class="incident-btn incident-secondary">
+
+                        <i class="fas fa-redo"></i>
+                        Clear Filters
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- Matching Record Count -->
+
+        <div class="incident-count">
+
+            Showing
+            <strong>{{ filtered_count|default_if_none:"0" }}</strong>
+            incident record(s)
+
+        </div>
+
+
+        <!-- Incident Records Table -->
+
+        <div class="incident-table-wrapper">
+
+            <table class="incident-table">
+
+                <thead>
+
+                    <tr>
+                        <th>No.</th>
+                        <th>Incident Type</th>
+                        <th>Description</th>
+                        <th>Reported At</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for incident in incidents %}
+
+                        <tr>
+
+                            <td>
+                                {{ forloop.counter }}
+                            </td>
+
+                            <td>
+
+                                <span class="incident-type">
+
+                                    {{ incident.get_incident_type_display }}
+
+                                </span>
+
+                            </td>
+
+                            <td class="incident-description">
+
+                                {{ incident.description|linebreaksbr }}
+
+                            </td>
+
+                            <td>
+
+                                {{ incident.reported_at|date:"d M Y, h:i A" }}
+
+                            </td>
+
+                            <td>
+
+                                {% if incident.status|lower == "reported" %}
+
+                                    <span class="incident-status status-reported">
+
+                                        {{ incident.status }}
+
+                                    </span>
+
+                                {% elif incident.status|lower == "in progress" or incident.status|lower == "investigating" %}
+
+                                    <span class="incident-status status-progress">
+
+                                        {{ incident.status }}
+
+                                    </span>
+
+                                {% elif incident.status|lower == "resolved" or incident.status|lower == "closed" %}
+
+                                    <span class="incident-status status-resolved">
+
+                                        {{ incident.status }}
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="incident-status status-default">
+
+                                        {{ incident.status }}
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        
+                            <td>
+
+                                <a href="{% url 'incident_detail' incident.id %}"
+                                   class="incident-btn"
+                                   style="padding: 8px 12px; font-size: 12px; white-space: nowrap;">
+
+                                    <i class="fas fa-eye"></i>
+                                    View Details
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="6"
+                                class="incident-empty">
+
+                                <i class="fas fa-search"></i>
+
+                                No matching security incidents found.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- Navigation Buttons -->
+
+        <div class="incident-bottom">
+
+            <a href="{% url 'security_dashboard' %}"
+               class="incident-btn incident-secondary">
+
+                <i class="fas fa-arrow-left"></i>
+                Back to Security Dashboard
+
+            </a>
+
+            <a href="{% url 'visitor_list' %}"
+               class="incident-btn">
+
+                <i class="fas fa-users"></i>
+                Visitor Records
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

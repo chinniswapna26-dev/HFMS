@@ -1,0 +1,154 @@
+{% extends "core/errors/error_base.html" %}
+
+{% block title %}404 - Page Not Found | HFMS{% endblock %}
+
+{% block content %}
+
+<div class="error-icon" aria-hidden="true">
+    &#128269;
+</div>
+
+<div class="error-code">404</div>
+
+<h1>Page Not Found</h1>
+
+<p>
+    The page you are looking for could not be found.
+    It may have been moved, removed or entered incorrectly.
+</p>
+
+<div class="notice">
+
+    Search the available HFMS pages below
+    or return to the home page.
+
+</div>
+
+<label for="page-search">
+    <strong>Find an HFMS Page</strong>
+</label>
+
+<input type="search"
+       id="page-search"
+       class="search-input"
+       placeholder="Search HFMS pages..."
+       autocomplete="off">
+
+<div id="search-results">
+
+    <a class="search-link"
+       href="{% url 'landing_page' %}">
+        Home
+    </a>
+
+    <a class="search-link"
+       href="{% url 'privacy_policy' %}">
+        Privacy Policy
+    </a>
+
+    <a class="search-link"
+       href="{% url 'terms_conditions' %}">
+        Terms and Conditions
+    </a>
+
+    {% if user.is_authenticated %}
+
+        <a class="search-link"
+           href="{% url 'dashboard' %}">
+            Dashboard
+        </a>
+
+        <a class="search-link"
+           href="{% url 'profile' %}">
+            My Profile
+        </a>
+
+        <a class="search-link"
+           href="{% url 'settings' %}">
+            Account Settings
+        </a>
+
+        <a class="search-link"
+           href="{% url 'notification_list' %}">
+            Notifications
+        </a>
+
+        <a class="search-link"
+           href="{% url 'privacy_dashboard' %}">
+            Personal Data Rights
+        </a>
+
+    {% else %}
+
+        <a class="search-link"
+           href="{% url 'login' %}">
+            Login
+        </a>
+
+        <a class="search-link"
+           href="{% url 'password_reset' %}">
+            Forgot Password
+        </a>
+
+    {% endif %}
+
+</div>
+
+<p id="no-results"
+   role="status"
+   hidden>
+
+    No matching pages found.
+
+</p>
+
+<a href="{% url 'landing_page' %}" class="btn">
+    Return to Home
+</a>
+
+{% if user.is_authenticated %}
+
+    <a href="{% url 'dashboard' %}"
+       class="btn btn-secondary">
+
+        Return to Dashboard
+
+    </a>
+
+{% endif %}
+
+<script>
+
+    const searchInput = document.getElementById("page-search");
+
+    const links = document.querySelectorAll(".search-link");
+
+    const noResults = document.getElementById("no-results");
+
+    searchInput.addEventListener("input", function() {
+
+        const query = this.value.toLowerCase().trim();
+
+        let matches = 0;
+
+        links.forEach(function(link) {
+
+            const visible = link.textContent
+                .toLowerCase()
+                .includes(query);
+
+            link.style.display = visible ? "block" : "none";
+
+            if (visible) {
+                matches++;
+            }
+
+        });
+
+        noResults.hidden = matches !== 0;
+
+    });
+
+</script>
+
+{% endblock %}

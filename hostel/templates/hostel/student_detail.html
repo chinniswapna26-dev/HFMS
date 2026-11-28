@@ -1,0 +1,611 @@
+{% extends "core/base.html" %}
+
+{% block title %}Student Details - HFMS{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .detail-wrapper {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .detail-banner {
+        background: linear-gradient(135deg, #17365f, #2563b8);
+        color: white;
+        padding: 28px;
+        border-radius: 14px;
+        margin-bottom: 25px;
+    }
+
+    .detail-banner h2 {
+        font-size: 26px;
+        margin-bottom: 10px;
+    }
+
+    .detail-banner p {
+        color: #e1eaff;
+        line-height: 1.6;
+    }
+
+    .detail-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 25px;
+        margin-bottom: 25px;
+    }
+
+    .detail-card h3 {
+        color: #17365f;
+        font-size: 19px;
+        margin-bottom: 20px;
+    }
+
+    .student-header {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+
+    .student-avatar {
+        width: 75px;
+        height: 75px;
+        border-radius: 50%;
+        background: #e8f1ff;
+        color: #2563b8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        flex-shrink: 0;
+    }
+
+    .student-header h2 {
+        color: #17365f;
+        margin-bottom: 8px;
+    }
+
+    .student-header p {
+        color: #64748b;
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .detail-item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 18px;
+        overflow-wrap: anywhere;
+    }
+
+    .detail-label {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 9px;
+    }
+
+    .detail-value {
+        color: #17365f;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .status-active {
+        display: inline-block;
+        background: #dcfce7;
+        color: #166534;
+        padding: 7px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .status-inactive {
+        display: inline-block;
+        background: #e2e8f0;
+        color: #475569;
+        padding: 7px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .detail-warning {
+        background: #fff3cd;
+        color: #856404;
+        border: 1px solid #f3d38a;
+        padding: 18px;
+        border-radius: 8px;
+        line-height: 1.7;
+    }
+
+    .detail-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .detail-table {
+        width: 100%;
+        min-width: 650px;
+        border-collapse: collapse;
+    }
+
+    .detail-table th {
+        background: #17365f;
+        color: white;
+        padding: 14px;
+        text-align: left;
+        font-size: 14px;
+    }
+
+    .detail-table td {
+        padding: 15px 14px;
+        border-bottom: 1px solid #e2e8f0;
+        color: #334155;
+        font-size: 14px;
+    }
+
+    .detail-table tr:hover {
+        background: #f8fafc;
+    }
+
+    .detail-empty {
+        color: #64748b;
+        background: #f8fafc;
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+    }
+
+    .detail-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 25px;
+    }
+
+    .detail-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #2563b8;
+        color: white !important;
+        padding: 12px 20px;
+        border-radius: 8px;
+        text-decoration: none !important;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .detail-button:hover {
+        background: #17365f;
+    }
+
+    .detail-button.secondary {
+        background: #e8eef6;
+        color: #17365f !important;
+    }
+
+    @media (max-width: 900px) {
+
+        .detail-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+    }
+
+    @media (max-width: 600px) {
+
+        .detail-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .detail-card {
+            padding: 18px;
+        }
+
+        .detail-banner {
+            padding: 22px;
+        }
+
+    }
+
+</style>
+
+
+<div class="detail-wrapper">
+
+    <!-- PAGE BANNER -->
+
+    <div class="detail-banner">
+
+        <h2>
+            <i class="fa-solid fa-user-graduate"></i>
+            Student Details
+        </h2>
+
+        <p>
+            View student information, current hostel allocation
+            and previous allocation records.
+        </p>
+
+    </div>
+
+
+    <!-- STUDENT INFORMATION -->
+
+    <div class="detail-card">
+
+        <div class="student-header">
+
+            <div class="student-avatar">
+                <i class="fa-solid fa-user-graduate"></i>
+            </div>
+
+            <div>
+
+                <h2>{{ student.full_name }}</h2>
+
+                <p>
+                    {{ student.student_id }} |
+                    {{ student.course }}
+                </p>
+
+            </div>
+
+        </div>
+
+        <h3>Personal Information</h3>
+
+        <div class="detail-grid">
+
+            <div class="detail-item">
+
+                <div class="detail-label">Student ID</div>
+
+                <div class="detail-value">
+                    {{ student.student_id }}
+                </div>
+
+            </div>
+
+            <div class="detail-item">
+
+                <div class="detail-label">Full Name</div>
+
+                <div class="detail-value">
+                    {{ student.full_name }}
+                </div>
+
+            </div>
+
+            <div class="detail-item">
+
+                <div class="detail-label">Course</div>
+
+                <div class="detail-value">
+                    {{ student.course }}
+                </div>
+
+            </div>
+
+            <div class="detail-item">
+
+                <div class="detail-label">Email Address</div>
+
+                <div class="detail-value">
+                    {{ student.email }}
+                </div>
+
+            </div>
+
+            <div class="detail-item">
+
+                <div class="detail-label">Phone Number</div>
+
+                <div class="detail-value">
+                    {{ student.phone }}
+                </div>
+
+            </div>
+
+            <div class="detail-item">
+
+                <div class="detail-label">Linked Account</div>
+
+                <div class="detail-value">
+
+                    {% if student.user %}
+
+                        {{ student.user.username }}
+
+                    {% else %}
+
+                        Not Linked
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- CURRENT HOSTEL ALLOCATION -->
+
+    <div class="detail-card">
+
+        <h3>
+            <i class="fa-solid fa-bed"></i>
+            Current Hostel Allocation
+        </h3>
+
+        {% if multiple_allocations %}
+
+            <div class="detail-warning">
+
+                Multiple active allocations were found.
+                Please contact the administrator to review
+                the allocation records.
+
+            </div>
+
+        {% elif active_allocation %}
+
+            <div class="detail-grid">
+
+                <div class="detail-item">
+
+                    <div class="detail-label">Hostel Building</div>
+
+                    <div class="detail-value">
+                        {{ active_allocation.room.building.name }}
+                    </div>
+
+                </div>
+
+                <div class="detail-item">
+
+                    <div class="detail-label">Location</div>
+
+                    <div class="detail-value">
+                        {{ active_allocation.room.building.location }}
+                    </div>
+
+                </div>
+
+                <div class="detail-item">
+
+                    <div class="detail-label">Room Number</div>
+
+                    <div class="detail-value">
+                        {{ active_allocation.room.room_number }}
+                    </div>
+
+                </div>
+
+                <div class="detail-item">
+
+                    <div class="detail-label">Room Type</div>
+
+                    <div class="detail-value">
+                        {{ active_allocation.room.room_type }}
+                    </div>
+
+                </div>
+
+                <div class="detail-item">
+
+                    <div class="detail-label">Room Capacity</div>
+
+                    <div class="detail-value">
+                        {{ active_allocation.room.capacity }}
+                    </div>
+
+                </div>
+
+                <div class="detail-item">
+
+                    <div class="detail-label">Check-in Date</div>
+
+                    <div class="detail-value">
+                        {{ active_allocation.check_in|date:"d M Y" }}
+                    </div>
+
+                </div>
+
+                <div class="detail-item">
+
+                    <div class="detail-label">
+                        Expected Check-out
+                    </div>
+
+                    <div class="detail-value">
+
+                        {% if active_allocation.check_out %}
+
+                            {{ active_allocation.check_out|date:"d M Y" }}
+
+                        {% else %}
+
+                            Not Specified
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                <div class="detail-item">
+
+                    <div class="detail-label">Allocation Status</div>
+
+                    <span class="status-active">
+                        Active
+                    </span>
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="detail-warning">
+
+                This student currently has no active
+                hostel room allocation.
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ALLOCATION HISTORY -->
+
+    <div class="detail-card">
+
+        <h3>
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            Allocation History
+        </h3>
+
+        <p style="color: #64748b; margin-bottom: 20px;">
+
+            Total allocation records: {{ allocation_count }}
+
+        </p>
+
+        {% if allocation_history %}
+
+            <div class="detail-table-wrapper">
+
+                <table class="detail-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Sl. No.</th>
+                            <th>Hostel</th>
+                            <th>Room</th>
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Status</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for allocation in allocation_history %}
+
+                        <tr>
+
+                            <td>{{ forloop.counter }}</td>
+
+                            <td>
+                                {{ allocation.room.building.name }}
+                            </td>
+
+                            <td>
+                                {{ allocation.room.room_number }}
+                            </td>
+
+                            <td>
+                                {{ allocation.check_in|date:"d M Y" }}
+                            </td>
+
+                            <td>
+                                {{ allocation.check_out|date:"d M Y"|default:"Not Recorded" }}
+                            </td>
+
+                            <td>
+
+                                <span class="status-inactive">
+                                    Checked Out
+                                </span>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="detail-empty">
+
+                No previous allocation records found.
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ACTION BUTTONS -->
+
+    <div class="detail-actions">
+
+        {% if can_edit %}
+
+            <a href="{% url 'edit_student' student.id %}"
+               class="detail-button">
+
+                <i class="fa-solid fa-pen-to-square"></i>
+                Edit Student
+
+            </a>
+
+        {% endif %}
+
+        <a href="{% url 'hostel_dashboard' %}"
+           class="detail-button secondary">
+
+            <i class="fa-solid fa-arrow-left"></i>
+
+            {% if is_student %}
+
+                Back to My Hostel
+
+            {% else %}
+
+                Back to Students
+
+            {% endif %}
+
+        </a>
+
+        <a href="{% url 'dashboard' %}"
+           class="detail-button secondary">
+
+            <i class="fa-solid fa-house"></i>
+            Main Dashboard
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

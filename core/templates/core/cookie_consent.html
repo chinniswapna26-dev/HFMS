@@ -1,0 +1,286 @@
+<style>
+
+    #hfms-cookie-banner[hidden],
+    #hfms-cookie-options[hidden] {
+        display: none !important;
+    }
+
+    #hfms-cookie-banner {
+        position: fixed;
+        bottom: 18px;
+        left: 18px;
+        right: 18px;
+        max-width: 760px;
+        margin: auto;
+        background: white;
+        color: #334155;
+        padding: 24px;
+        border: 1px solid #dbe4ef;
+        border-radius: 12px;
+        box-shadow: 0 8px 35px rgba(0,0,0,0.25);
+        z-index: 99999;
+        font-family: Arial,sans-serif;
+        max-height: 85vh;
+        overflow-y: auto;
+    }
+
+    #hfms-cookie-banner h2 {
+        color: #17365f;
+        margin: 0 0 12px;
+    }
+
+    #hfms-cookie-banner p {
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .hfms-cookie-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+    }
+
+    .hfms-cookie-btn {
+        flex: 1;
+        padding: 12px;
+        border: 1px solid #1769c2;
+        border-radius: 7px;
+        background: white;
+        color: #1769c2;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .hfms-cookie-primary {
+        background: #1769c2;
+        color: white;
+    }
+
+    .hfms-cookie-option {
+        background: #f1f5f9;
+        padding: 14px;
+        border-radius: 7px;
+        margin: 12px 0;
+    }
+
+    @media(max-width:550px) {
+
+        #hfms-cookie-banner {
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            padding: 18px;
+        }
+
+        .hfms-cookie-buttons {
+            flex-direction: column;
+        }
+    }
+
+</style>
+
+<section id="hfms-cookie-banner"
+         aria-labelledby="hfms-cookie-title"
+         hidden>
+
+    <h2 id="hfms-cookie-title">
+        Cookie Preferences
+    </h2>
+
+    <p>
+        HFMS uses essential cookies for authentication
+        and security. You can choose whether to permit
+        optional analytics and marketing cookies.
+        No optional trackers are currently installed.
+    </p>
+
+    <p>
+        Read our
+        <a href="{% url 'privacy_policy' %}">
+            Privacy Policy
+        </a>
+        for more information.
+    </p>
+
+    <div id="hfms-cookie-options" hidden>
+
+        <div class="hfms-cookie-option">
+
+            <label>
+                <input type="checkbox" checked disabled>
+                <strong>Essential Cookies</strong>
+            </label>
+
+            <p>
+                Required for login, sessions and security.
+                Always enabled.
+            </p>
+
+        </div>
+
+        <div class="hfms-cookie-option">
+
+            <label>
+                <input type="checkbox" id="hfms-analytics">
+                <strong>Analytics Cookies</strong>
+            </label>
+
+            <p>
+                Optional permission for future website
+                usage measurement.
+            </p>
+
+        </div>
+
+        <div class="hfms-cookie-option">
+
+            <label>
+                <input type="checkbox" id="hfms-marketing">
+                <strong>Marketing Cookies</strong>
+            </label>
+
+            <p>
+                Optional permission for future
+                marketing-related tracking.
+            </p>
+
+        </div>
+
+        <button type="button"
+                class="hfms-cookie-btn hfms-cookie-primary"
+                onclick="hfmsSaveCustomCookies()">
+
+            Save Preferences
+
+        </button>
+
+    </div>
+
+    <div class="hfms-cookie-buttons">
+
+        <button type="button"
+                class="hfms-cookie-btn"
+                onclick="hfmsSaveCookies(false,false)">
+            Essential Only
+        </button>
+
+        <button type="button"
+                class="hfms-cookie-btn"
+                onclick="hfmsOpenCookieSettings()">
+            Customize
+        </button>
+
+        <button type="button"
+                class="hfms-cookie-btn hfms-cookie-primary"
+                onclick="hfmsSaveCookies(true,true)">
+            Accept All
+        </button>
+
+    </div>
+
+    <p id="hfms-cookie-status" role="status"></p>
+
+</section>
+
+<script>
+
+(function () {
+
+    const key = "hfmsCookieConsentV1";
+
+    const banner =
+        document.getElementById("hfms-cookie-banner");
+
+    const options =
+        document.getElementById("hfms-cookie-options");
+
+    const analytics =
+        document.getElementById("hfms-analytics");
+
+    const marketing =
+        document.getElementById("hfms-marketing");
+
+    const status =
+        document.getElementById("hfms-cookie-status");
+
+    function readPreferences() {
+
+        try {
+
+            const saved =
+                JSON.parse(localStorage.getItem(key));
+
+            if (
+                saved &&
+                saved.version === 1 &&
+                Date.now() - saved.savedAt <
+                    180 * 24 * 60 * 60 * 1000
+            ) {
+                return saved;
+            }
+
+        } catch (error) {}
+
+        return null;
+    }
+
+    window.hfmsSaveCookies = function (a,m) {
+
+        const preferences = {
+            version: 1,
+            essential: true,
+            analytics: Boolean(a),
+            marketing: Boolean(m),
+            savedAt: Date.now()
+        };
+
+        try {
+
+            localStorage.setItem(
+                key,
+                JSON.stringify(preferences)
+            );
+
+            banner.hidden = true;
+            status.textContent = "";
+
+        } catch (error) {
+
+            status.textContent =
+                "Your browser could not save preferences.";
+
+        }
+    };
+
+    window.hfmsOpenCookieSettings = function () {
+
+        const saved = readPreferences();
+
+        analytics.checked =
+            saved ? saved.analytics === true : false;
+
+        marketing.checked =
+            saved ? saved.marketing === true : false;
+
+        options.hidden = false;
+        banner.hidden = false;
+
+        analytics.focus();
+    };
+
+    window.hfmsSaveCustomCookies = function () {
+
+        window.hfmsSaveCookies(
+            analytics.checked,
+            marketing.checked
+        );
+    };
+
+    if (!readPreferences()) {
+        banner.hidden = false;
+    }
+
+})();
+
+</script>

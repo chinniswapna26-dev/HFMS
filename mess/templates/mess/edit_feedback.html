@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Feedback | HFMS</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+            color: #1e293b;
+        }
+
+        header {
+            background: #142b4a;
+            color: white;
+            padding: 25px 40px;
+        }
+
+        main {
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        button {
+            margin-top: 22px;
+            background: #2563eb;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+        }
+
+        .message {
+            margin: 12px 0;
+            color: #b91c1c;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Edit Mess Feedback</h1>
+        <p>Hostel & Campus Facility Management System</p>
+    </header>
+
+    <main>
+        <div class="card">
+            <h2>Update Feedback</h2>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <p class="message">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <label for="student">Student</label>
+                <select id="student" name="student" required>
+                    {% for student in students %}
+                        <option value="{{ student.id }}"
+                            {% if student.id == feedback.student_id %}selected{% endif %}>
+                            {{ student }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label for="rating">Rating</label>
+                <select id="rating" name="rating" required>
+                    <option value="5" {% if feedback.rating == 5 %}selected{% endif %}>5 - Excellent</option>
+                    <option value="4" {% if feedback.rating == 4 %}selected{% endif %}>4 - Very Good</option>
+                    <option value="3" {% if feedback.rating == 3 %}selected{% endif %}>3 - Good</option>
+                    <option value="2" {% if feedback.rating == 2 %}selected{% endif %}>2 - Fair</option>
+                    <option value="1" {% if feedback.rating == 1 %}selected{% endif %}>1 - Poor</option>
+                </select>
+
+                <label for="comments">Comments</label>
+                <textarea id="comments" name="comments">{{ feedback.comments }}</textarea>
+
+                <button type="submit">Save Changes</button>
+            </form>
+
+            <a class="back" href="{% url 'feedback_list' %}">← Back to Feedback</a>
+        </div>
+    </main>
+</body>
+</html>

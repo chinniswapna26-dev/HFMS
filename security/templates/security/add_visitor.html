@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Visitor | HFMS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #1e293b;
+        }
+
+        header {
+            background: linear-gradient(135deg, #0b1735, #172f5c);
+            color: white;
+            padding: 30px 6%;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        header p {
+            color: #d5deef;
+            margin: 0;
+        }
+
+        main {
+            max-width: 700px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.07);
+        }
+
+        .form-card h2 {
+            margin-top: 0;
+            margin-bottom: 8px;
+        }
+
+        .description {
+            color: #64748b;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+            background: white;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px #dbeafe;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 18px;
+            margin-top: 24px;
+            border: none;
+            border-radius: 7px;
+            background: #1d4ed8;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .button:hover {
+            background: #163da8;
+        }
+
+        .cancel-button {
+            background: #e2e8f0;
+            color: #1e293b;
+            margin-left: 8px;
+        }
+
+        .cancel-button:hover {
+            background: #cbd5e1;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 7px;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .footer {
+            text-align: center;
+            color: #64748b;
+            padding: 25px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 500px) {
+            .form-card {
+                padding: 22px;
+            }
+
+            .button {
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Security Department</h1>
+    <p>Hostel &amp; Campus Facility Management System</p>
+</header>
+
+<main>
+    <section class="form-card">
+        <h2>Register New Visitor</h2>
+
+        <p class="description">
+            Enter the visitor's information and the student they are visiting.
+        </p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <label for="visitor_name">Visitor Name *</label>
+            <input
+                type="text"
+                id="visitor_name"
+                name="visitor_name"
+                maxlength="100"
+                placeholder="Enter visitor's full name"
+                required
+            >
+
+            <label for="visitor_phone">Phone Number *</label>
+            <input
+                type="tel"
+                id="visitor_phone"
+                name="visitor_phone"
+                maxlength="15"
+                placeholder="Enter phone number"
+                required
+            >
+
+            <label for="student_host">Student Being Visited</label>
+            <select id="student_host" name="student_host">
+                <option value="">Select a student (optional)</option>
+
+                {% for student in students %}
+                    <option value="{{ student.id }}">
+                        {{ student }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="purpose">Purpose of Visit *</label>
+            <input
+                type="text"
+                id="purpose"
+                name="purpose"
+                maxlength="200"
+                placeholder="For example, meeting a student"
+                required
+            >
+
+            <button type="submit" class="button">
+                Save Visitor
+            </button>
+
+            <a href="{% url 'visitor_list' %}"
+               class="button cancel-button">
+                Cancel
+            </a>
+        </form>
+    </section>
+</main>
+
+<footer class="footer">
+    HFMS · Security Department
+</footer>
+
+</body>
+</html>

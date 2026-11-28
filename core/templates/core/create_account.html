@@ -1,0 +1,756 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+
+<style>
+
+    .account-wrapper {
+        max-width: 850px;
+        margin: 0 auto;
+    }
+
+    .account-banner {
+        background: linear-gradient(120deg, #17365f, #2864a5);
+        color: white;
+        padding: 28px;
+        border-radius: 14px;
+        margin-bottom: 24px;
+    }
+
+    .account-banner h2 {
+        margin: 0 0 8px;
+        font-size: 26px;
+    }
+
+    .account-banner p {
+        margin: 0;
+        color: #dce8f8;
+        font-size: 14px;
+    }
+
+    .account-card {
+        background: white;
+        border: 1px solid #e1e8f1;
+        border-radius: 14px;
+        padding: 30px;
+        box-shadow: 0 5px 20px #17365f0a;
+    }
+
+    .account-card h3 {
+        color: #17365f;
+        margin: 0 0 8px;
+    }
+
+    .account-description {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 25px;
+    }
+
+    .account-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 22px;
+    }
+
+    .account-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .full-width {
+        grid-column: 1 / -1;
+    }
+
+    .account-field label {
+        font-weight: 600;
+        font-size: 14px;
+        color: #17365f;
+    }
+
+    .required {
+        color: #dc2626;
+    }
+
+    .account-field input,
+    .account-field select {
+        width: 100%;
+        box-sizing: border-box;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 12px;
+        font-size: 14px;
+        background: #f8fafc;
+        color: #24364b;
+        outline: none;
+    }
+
+    .account-field input:focus,
+    .account-field select:focus {
+        border-color: #2864a5;
+        box-shadow: 0 0 0 3px #2864a515;
+    }
+
+    .field-help {
+        font-size: 12px;
+        color: #64748b;
+    }
+
+    /* DEPARTMENT SELECTION */
+
+    .department-field {
+        background: #edf4ff;
+        border: 1px solid #cbdcf3;
+        border-radius: 10px;
+        padding: 18px;
+    }
+
+    .department-field[hidden] {
+        display: none;
+    }
+
+    .department-field select {
+        background: white;
+    }
+
+    .department-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        color: #17365f;
+        font-size: 13px;
+        line-height: 1.6;
+        margin-top: 5px;
+    }
+
+    .department-note i {
+        margin-top: 3px;
+        color: #2864a5;
+    }
+
+    .role-information {
+        background: #edf4ff;
+        border-left: 4px solid #2864a5;
+        border-radius: 7px;
+        padding: 15px;
+        margin-top: 20px;
+        color: #17365f;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .password-information {
+        background: #f8fafc;
+        border: 1px solid #e1e8f1;
+        border-radius: 8px;
+        padding: 15px 20px;
+        margin-top: 20px;
+        font-size: 13px;
+        color: #475569;
+    }
+
+    .password-information h4 {
+        color: #17365f;
+        margin: 0 0 8px;
+    }
+
+    .password-information ul {
+        padding-left: 20px;
+        margin: 0;
+        line-height: 1.8;
+    }
+
+    .show-password {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 18px;
+        font-size: 14px;
+        color: #475569;
+    }
+
+    .show-password input {
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
+    }
+
+    .account-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 25px;
+    }
+
+    .create-button {
+        background: #17365f;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 13px 25px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .create-button:hover {
+        background: #2864a5;
+    }
+
+    .back-button {
+        display: inline-block;
+        background: #e8eef6;
+        color: #17365f;
+        border-radius: 8px;
+        padding: 13px 25px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .back-button:hover {
+        background: #dce6f3;
+    }
+
+    .account-message {
+        padding: 14px 18px;
+        border-radius: 8px;
+        margin-bottom: 18px;
+        font-size: 14px;
+        background: #e8f0fc;
+        color: #17365f;
+        border: 1px solid #cbdcf3;
+    }
+
+    .account-message.success {
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #86efac;
+    }
+
+    .account-message.error {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fca5a5;
+    }
+
+    .account-message.warning {
+        background: #fff7df;
+        color: #92400e;
+        border: 1px solid #fcd34d;
+    }
+
+    .password-error {
+        color: #dc2626;
+        font-size: 13px;
+        margin-top: 5px;
+        display: none;
+    }
+
+    @media (max-width: 650px) {
+
+        .account-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .account-card {
+            padding: 20px;
+        }
+
+        .account-banner {
+            padding: 22px;
+        }
+
+        .account-actions {
+            flex-direction: column;
+        }
+
+        .create-button,
+        .back-button {
+            text-align: center;
+        }
+
+    }
+
+</style>
+
+
+<div class="account-wrapper">
+
+    <!-- PAGE BANNER -->
+
+    <div class="account-banner">
+
+        <h2>👤 Create HFMS Account</h2>
+
+        <p>
+            Create and manage authorized user accounts
+            for administrators, staff and students.
+        </p>
+
+    </div>
+
+
+    <!-- SUCCESS AND ERROR MESSAGES -->
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div class="account-message {{ message.tags }}"
+                 role="alert">
+
+                {{ message }}
+
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+
+    <!-- ACCOUNT CREATION FORM -->
+
+    <div class="account-card">
+
+        <h3>New User Information</h3>
+
+        <p class="account-description">
+            Enter the account details and assign the
+            appropriate user role and department.
+        </p>
+
+        <form method="POST"
+              action="{% url 'create_account' %}"
+              id="createAccountForm">
+
+            {% csrf_token %}
+
+            <div class="account-grid">
+
+                <!-- USERNAME -->
+
+                <div class="account-field">
+
+                    <label for="username">
+                        Username
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        name="username"
+                        id="username"
+                        placeholder="Enter username"
+                        value="{{ request.POST.username|default:'' }}"
+                        maxlength="150"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <span class="field-help">
+                        Enter a unique username.
+                    </span>
+
+                </div>
+
+
+                <!-- EMAIL -->
+
+                <div class="account-field">
+
+                    <label for="email">
+                        Email Address
+                    </label>
+
+                    <input
+                        type="email"
+                        name="email"
+                        id="email"
+                        placeholder="Enter email address"
+                        value="{{ request.POST.email|default:'' }}"
+                        maxlength="254"
+                    >
+
+                    <span class="field-help">
+                        Used for account recovery.
+                    </span>
+
+                </div>
+
+
+                <!-- ACCOUNT ROLE -->
+
+                <div class="account-field full-width">
+
+                    <label for="role">
+                        Account Role
+                        <span class="required">*</span>
+                    </label>
+
+                    <select name="role"
+                            id="role"
+                            required>
+
+                        <option value="">
+                            Select account role
+                        </option>
+
+                        <option value="Admin"
+                            {% if request.POST.role == "Admin" %}
+                                selected
+                            {% endif %}>
+                            Administrator
+                        </option>
+
+                        <option value="Staff"
+                            {% if request.POST.role == "Staff" %}
+                                selected
+                            {% endif %}>
+                            Staff
+                        </option>
+
+                        <option value="Student"
+                            {% if request.POST.role == "Student" %}
+                                selected
+                            {% endif %}>
+                            Student
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- STAFF DEPARTMENT -->
+
+                <div class="account-field full-width department-field"
+                     id="departmentField"
+                     {% if request.POST.role != "Staff" %}hidden{% endif %}>
+
+                    <label for="department">
+
+                        Assigned Department
+
+                        <span class="required">*</span>
+
+                    </label>
+
+                    <select name="department"
+                            id="department"
+                            {% if request.POST.role == "Staff" %}
+                                required
+                            {% else %}
+                                disabled
+                            {% endif %}>
+
+                        <option value="">
+                            Select department
+                        </option>
+
+                        <option value="Hostel"
+                            {% if request.POST.department == "Hostel" %}
+                                selected
+                            {% endif %}>
+                            Hostel
+                        </option>
+
+                        <option value="Mess"
+                            {% if request.POST.department == "Mess" %}
+                                selected
+                            {% endif %}>
+                            Mess &amp; Dining
+                        </option>
+
+                        <option value="Security"
+                            {% if request.POST.department == "Security" %}
+                                selected
+                            {% endif %}>
+                            Security
+                        </option>
+
+                        <option value="Repairs"
+                            {% if request.POST.department == "Repairs" %}
+                                selected
+                            {% endif %}>
+                            Maintenance &amp; Repairs
+                        </option>
+
+                    </select>
+
+                    <div class="department-note">
+
+                        <i class="fa-solid fa-shield-halved"></i>
+
+                        <span>
+                            Staff members can access and manage
+                            only their assigned department.
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- PASSWORD -->
+
+                <div class="account-field">
+
+                    <label for="password">
+                        Password
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="password"
+                        name="password"
+                        id="password"
+                        placeholder="Enter password"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- CONFIRM PASSWORD -->
+
+                <div class="account-field">
+
+                    <label for="confirm_password">
+                        Confirm Password
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="password"
+                        name="confirm_password"
+                        id="confirm_password"
+                        placeholder="Re-enter password"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <span class="password-error"
+                          id="passwordError"
+                          role="alert">
+
+                        Passwords do not match.
+
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- SHOW PASSWORD -->
+
+            <label class="show-password">
+
+                <input type="checkbox"
+                       id="showPassword">
+
+                Show passwords
+
+            </label>
+
+
+            <!-- ROLE INFORMATION -->
+
+            <div class="role-information">
+
+                <strong>Account Role Permissions</strong>
+
+                <br>
+
+                <strong>Admin:</strong>
+                Full administrative access, including
+                user account management.
+
+                <br>
+
+                <strong>Staff:</strong>
+                Access restricted to the assigned
+                department and authorized operations.
+
+                <br>
+
+                <strong>Student:</strong>
+                Access to personal hostel information,
+                mess services and repair complaints.
+
+            </div>
+
+
+            <!-- PASSWORD REQUIREMENTS -->
+
+            <div class="password-information">
+
+                <h4>Password Requirements</h4>
+
+                <ul>
+
+                    <li>
+                        Minimum 8 characters.
+                    </li>
+
+                    <li>
+                        Avoid common passwords.
+                    </li>
+
+                    <li>
+                        Do not use only numbers.
+                    </li>
+
+                    <li>
+                        Avoid passwords similar to
+                        your username or personal details.
+                    </li>
+
+                </ul>
+
+            </div>
+
+
+            <!-- ACTION BUTTONS -->
+
+            <div class="account-actions">
+
+                <button type="submit"
+                        class="create-button">
+
+                    Create Account
+
+                </button>
+
+                <a href="{% url 'dashboard' %}"
+                   class="back-button">
+
+                    Back to Dashboard
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    const password =
+        document.getElementById("password");
+
+    const confirmPassword =
+        document.getElementById("confirm_password");
+
+    const showPassword =
+        document.getElementById("showPassword");
+
+    const passwordError =
+        document.getElementById("passwordError");
+
+    const role =
+        document.getElementById("role");
+
+    const department =
+        document.getElementById("department");
+
+    const departmentField =
+        document.getElementById("departmentField");
+
+
+    // SHOW OR HIDE DEPARTMENT FIELD
+
+    function updateDepartmentField() {
+
+        if (role.value === "Staff") {
+
+            departmentField.hidden = false;
+
+            department.disabled = false;
+
+            department.required = true;
+
+        } else {
+
+            departmentField.hidden = true;
+
+            department.required = false;
+
+            department.disabled = true;
+
+            department.value = "";
+
+        }
+
+    }
+
+    role.addEventListener(
+        "change",
+        updateDepartmentField
+    );
+
+    updateDepartmentField();
+
+
+    // SHOW OR HIDE PASSWORDS
+
+    showPassword.addEventListener("change", function () {
+
+        const inputType =
+            this.checked ? "text" : "password";
+
+        password.type = inputType;
+
+        confirmPassword.type = inputType;
+
+    });
+
+
+    // CHECK MATCHING PASSWORDS
+
+    function validatePasswords() {
+
+        if (
+            confirmPassword.value !== "" &&
+            password.value !== confirmPassword.value
+        ) {
+
+            passwordError.style.display = "block";
+
+            confirmPassword.setCustomValidity(
+                "Passwords do not match."
+            );
+
+        } else {
+
+            passwordError.style.display = "none";
+
+            confirmPassword.setCustomValidity("");
+
+        }
+
+    }
+
+    password.addEventListener(
+        "input",
+        validatePasswords
+    );
+
+    confirmPassword.addEventListener(
+        "input",
+        validatePasswords
+    );
+
+</script>
+
+{% endblock %}

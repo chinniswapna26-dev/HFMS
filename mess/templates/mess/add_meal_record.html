@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Meal Record | HFMS</title>
+
+    <style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f4f6fa;
+        color: #1e293b;
+    }
+
+    header {
+        background: #142b4a;
+        color: white;
+        padding: 30px 40px;
+    }
+
+    header h1 {
+        margin: 0 0 10px;
+        font-size: 32px;
+    }
+
+    main {
+        max-width: 700px;
+        margin: 35px auto;
+        padding: 0 20px;
+    }
+
+    .card {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+    }
+
+    label {
+        display: block;
+        margin: 18px 0 8px;
+        font-weight: bold;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        box-sizing: border-box;
+        font-size: 15px;
+    }
+
+    button {
+        margin-top: 25px;
+        padding: 13px 20px;
+        background: #2563eb;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    button:hover {
+        background: #1d4ed8;
+    }
+
+    .message {
+        padding: 10px;
+        background: #eff6ff;
+        border-radius: 6px;
+        margin-bottom: 15px;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 22px;
+        color: #2563eb;
+        text-decoration: none;
+    }
+</style>
+
+</head>
+
+<body>
+    <header>
+        <h1>Add Meal Record</h1>
+        <p>Hostel & Campus Facility Management System</p>
+    </header>
+
+<main>
+    <div class="card">
+        <h2>Student Meal Attendance</h2>
+        <p>Enter the details below to record meal attendance.</p>
+
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+
+        {% if students %}
+        <form method="POST">
+            {% csrf_token %}
+
+            <label for="student">Select Student</label>
+            <select id="student" name="student" required>
+                <option value="">Choose a student</option>
+                {% for student in students %}
+                <option value="{{ student.id }}">
+                    {{ student.full_name }} ({{ student.student_id }})
+                </option>
+                {% endfor %}
+            </select>
+
+            <label for="date">Date</label>
+            <input type="date" id="date" name="date" required>
+
+            <label for="meal_type">Meal Type</label>
+            <select id="meal_type" name="meal_type" required>
+                <option value="">Select meal</option>
+                <option value="Breakfast">Breakfast</option>
+                <option value="Lunch">Lunch</option>
+                <option value="Dinner">Dinner</option>
+            </select>
+
+            <label for="attended">Attendance</label>
+            <select id="attended" name="attended" required>
+                <option value="yes">Present</option>
+                <option value="no">Absent</option>
+            </select>
+
+            <button type="submit">Save Meal Record</button>
+        </form>
+        {% else %}
+            <p>No students are registered yet. Add a student before recording meal attendance.</p>
+        {% endif %}
+
+        <a class="back-link" href="{% url 'meal_records' %}">
+            ← Back to Meal Records
+        </a>
+    </div>
+</main>
+
+</body>
+</html>

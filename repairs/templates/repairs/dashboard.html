@@ -1,0 +1,1157 @@
+{% extends "core/base.html" %}
+
+{% block title %}
+{% if is_student %}My Repairs{% else %}Repairs & Maintenance{% endif %} | HFMS
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .repairs-page {
+        max-width: 1500px;
+        margin: 0 auto;
+        color: #19365d;
+    }
+
+    .repairs-banner {
+        display: flex;
+        align-items: center;
+        gap: 25px;
+        padding: 32px;
+        min-height: 140px;
+        margin-bottom: 25px;
+        color: white;
+        background: linear-gradient(120deg, #173f72, #2864a5);
+        border-radius: 14px;
+        box-shadow: 0 5px 18px rgba(20, 50, 90, 0.12);
+    }
+
+    .repairs-banner > i {
+        font-size: 48px;
+    }
+
+    .repairs-banner h1 {
+        margin: 0 0 10px;
+        font-size: 30px;
+    }
+
+    .repairs-banner p {
+        margin: 0;
+        font-size: 16px;
+        opacity: 0.95;
+    }
+
+    .repairs-panel {
+        padding: 28px;
+        margin-bottom: 25px;
+        background: #fff;
+        border-radius: 14px;
+        box-shadow: 0 3px 15px rgba(20, 50, 90, 0.06);
+    }
+
+    .repairs-heading {
+        margin: 0 0 10px;
+        color: #19365d;
+        font-size: 27px;
+    }
+
+    .repairs-description {
+        margin: 0 0 25px;
+        color: #6b7c93;
+        font-size: 15px;
+        line-height: 1.7;
+    }
+
+    /* Student information */
+
+    .student-info {
+        padding: 22px;
+        margin-bottom: 25px;
+        background: #f4f8ff;
+        border: 1px solid #dce8f7;
+        border-radius: 12px;
+    }
+
+    .student-info h3 {
+        margin: 0 0 20px;
+        color: #19365d;
+        font-size: 19px;
+    }
+
+    .student-info-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .student-info-item {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .student-info-item label {
+        display: block;
+        margin-bottom: 8px;
+        color: #6b7c93;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .student-info-item strong {
+        color: #19365d;
+        font-size: 16px;
+    }
+
+    .repair-warning {
+        padding: 15px;
+        margin-bottom: 20px;
+        background: #fff5df;
+        border: 1px solid #f3d38b;
+        border-radius: 8px;
+        color: #946200;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    /* Statistics cards */
+
+    .repairs-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        margin: 25px 0 30px;
+    }
+
+    .repairs-stats.student-stats {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .repairs-stat-card {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-width: 0;
+        padding: 23px 20px;
+        background: #f8fbff;
+        border: 1px solid #e0e9f5;
+        border-radius: 12px;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .repairs-stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 18px rgba(20, 50, 90, 0.09);
+    }
+
+    .repairs-stat-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 55px;
+        height: 55px;
+        min-width: 55px;
+        border-radius: 50%;
+        background: #e1edff;
+        color: #1769c2;
+        font-size: 22px;
+    }
+
+    .repairs-stat-card.staff .repairs-stat-icon {
+        background: #eee5ff;
+        color: #7543c7;
+    }
+
+    .repairs-stat-card.pending .repairs-stat-icon {
+        background: #fff2d7;
+        color: #b77908;
+    }
+
+    .repairs-stat-card.progress .repairs-stat-icon {
+        background: #e1edff;
+        color: #1769c2;
+    }
+
+    .repairs-stat-card.completed .repairs-stat-icon {
+        background: #dff7e8;
+        color: #16834a;
+    }
+
+    .repairs-stat-card h3 {
+        margin: 0 0 8px;
+        color: #536780;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.5;
+    }
+
+    .repairs-stat-number {
+        color: #1769c2;
+        font-size: 30px;
+        font-weight: 700;
+    }
+
+    .repairs-stat-card.staff .repairs-stat-number {
+        color: #7543c7;
+    }
+
+    .repairs-stat-card.pending .repairs-stat-number {
+        color: #b77908;
+    }
+
+    .repairs-stat-card.completed .repairs-stat-number {
+        color: #16834a;
+    }
+
+    /* Navigation links */
+
+    .repairs-links {
+        display: flex;
+        flex-direction: column;
+        gap: 19px;
+        padding-top: 24px;
+        margin-top: 25px;
+        border-top: 1px solid #e5ebf3;
+    }
+
+    .repairs-link {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        width: fit-content;
+        color: #1769c2;
+        font-size: 15px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+    .repairs-link:hover {
+        color: #0b3d79;
+    }
+
+    .repairs-link i {
+        width: 22px;
+        font-size: 18px;
+        text-align: center;
+    }
+
+    /* Quick links */
+
+    .repairs-quick-heading {
+        margin: 30px 0 8px;
+        color: #19365d;
+        font-size: 24px;
+    }
+
+    .repairs-buttons {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 22px;
+    }
+
+    .repairs-button {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        min-height: 88px;
+        padding: 20px;
+        color: #19365d;
+        background: #f8fbff;
+        border: 1px solid #e0e9f5;
+        border-radius: 12px;
+        text-decoration: none;
+        transition: transform 0.2s, box-shadow 0.2s,
+                    border-color 0.2s;
+    }
+
+    .repairs-button:hover {
+        transform: translateY(-3px);
+        border-color: #b6d2f4;
+        box-shadow: 0 6px 18px rgba(20, 50, 90, 0.08);
+    }
+
+    .repairs-button-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        color: #1769c2;
+        background: #e1edff;
+        border-radius: 50%;
+        font-size: 20px;
+    }
+
+    .repairs-button.secondary .repairs-button-icon {
+        color: #536780;
+        background: #eaf0f7;
+    }
+
+    .repairs-button strong {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 15px;
+    }
+
+    .repairs-button small {
+        color: #6b7c93;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .repairs-button.primary {
+        color: white;
+        background: linear-gradient(120deg, #173f72, #2864a5);
+        border-color: #173f72;
+    }
+
+    .repairs-button.primary small {
+        color: #e1edff;
+    }
+
+    .repairs-button.primary .repairs-button-icon {
+        color: white;
+        background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Recent complaints */
+
+    .recent-complaints {
+        margin-top: 32px;
+    }
+
+    .repair-table-wrapper {
+        overflow-x: auto;
+        border: 1px solid #e0e9f5;
+        border-radius: 10px;
+        margin-top: 18px;
+    }
+
+    .repair-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 14px;
+    }
+
+    .repair-table th {
+        background: #17365f;
+        color: white;
+        padding: 15px;
+        white-space: nowrap;
+    }
+
+    .repair-table td {
+        padding: 15px;
+        color: #344b68;
+        border-bottom: 1px solid #e5ebf3;
+        vertical-align: middle;
+        overflow-wrap: anywhere;
+    }
+
+    .repair-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .repair-table tbody tr:hover {
+        background: #f8fbff;
+    }
+
+    .repair-status {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .repair-status.pending {
+        background: #fff2d7;
+        color: #946200;
+    }
+
+    .repair-status.progress {
+        background: #e1edff;
+        color: #1769c2;
+    }
+
+    .repair-status.completed {
+        background: #dff7e8;
+        color: #16834a;
+    }
+
+    .repair-empty {
+        padding: 35px 20px;
+        margin-top: 18px;
+        background: #f8fbff;
+        border: 1px dashed #cbd9eb;
+        border-radius: 12px;
+        text-align: center;
+        color: #6b7c93;
+    }
+
+    .repair-empty i {
+        display: block;
+        margin-bottom: 12px;
+        color: #8ca7c8;
+        font-size: 36px;
+    }
+
+    .repair-empty h3 {
+        margin: 10px 0;
+        color: #19365d;
+    }
+
+    .repair-empty p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    /* Messages */
+
+    .repair-message {
+        padding: 14px 18px;
+        margin-bottom: 18px;
+        border-radius: 8px;
+        background: #e1edff;
+        color: #17365f;
+    }
+
+    .repair-message.error {
+        background: #fde8e8;
+        color: #b42318;
+    }
+
+    .repair-message.success {
+        background: #dff7e8;
+        color: #16834a;
+    }
+
+    /* Responsive layout */
+
+    @media (max-width: 1200px) {
+        .repairs-stats.student-stats,
+        .student-info-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 1100px) {
+        .repairs-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 650px) {
+        .repairs-banner {
+            gap: 15px;
+            padding: 22px;
+        }
+
+        .repairs-banner > i {
+            font-size: 35px;
+        }
+
+        .repairs-banner h1 {
+            font-size: 23px;
+        }
+
+        .repairs-banner p {
+            font-size: 13px;
+        }
+
+        .repairs-panel {
+            padding: 18px;
+        }
+
+        .repairs-stats,
+        .repairs-stats.student-stats,
+        .repairs-buttons,
+        .student-info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .repairs-stat-card {
+            padding: 18px;
+        }
+    }
+</style>
+
+
+<div class="repairs-page">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="repair-message {{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+
+    <!-- Department banner -->
+
+    <section class="repairs-banner">
+
+        <i class="fa-solid fa-screwdriver-wrench"></i>
+
+        <div>
+
+            {% if is_student %}
+
+                <h1>My Repairs</h1>
+
+                <p>
+                    Raise and track your hostel repair complaints.
+                </p>
+
+            {% else %}
+
+                <h1>Repairs &amp; Maintenance</h1>
+
+                <p>
+                    Hostel &amp; Campus Facility Management System
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- Dashboard overview -->
+
+    <section class="repairs-panel">
+
+        {% if is_student %}
+
+            <h2 class="repairs-heading">
+                Welcome, {{ student.full_name|default:user.username }}
+            </h2>
+
+            <p class="repairs-description">
+                Facing any problems in your hostel room?
+                Submit a complaint and track its progress here.
+            </p>
+
+
+            <!-- Student information -->
+
+            {% if student %}
+
+                <div class="student-info">
+
+                    <h3>
+                        <i class="fa-solid fa-user-graduate"></i>
+                        My Hostel Information
+                    </h3>
+
+                    <div class="student-info-grid">
+
+                        <div class="student-info-item">
+
+                            <label>Student Name</label>
+
+                            <strong>
+                                {{ student.full_name }}
+                            </strong>
+
+                        </div>
+
+                        <div class="student-info-item">
+
+                            <label>Student ID</label>
+
+                            <strong>
+                                {{ student.student_id }}
+                            </strong>
+
+                        </div>
+
+                        <div class="student-info-item">
+
+                            <label>Hostel Building</label>
+
+                            <strong>
+
+                                {% if allocation %}
+
+                                    {{ allocation.room.building.name }}
+
+                                {% else %}
+
+                                    Not Allocated
+
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+                        <div class="student-info-item">
+
+                            <label>Room Number</label>
+
+                            <strong>
+
+                                {% if allocation %}
+
+                                    {{ allocation.room.room_number }}
+
+                                {% else %}
+
+                                    Not Allocated
+
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% if not allocation %}
+
+                    <div class="repair-warning">
+
+                        <i class="fa-solid fa-circle-exclamation"></i>
+
+                        You do not have an active hostel room allocation.
+                        Please contact the administrator before raising
+                        a complaint.
+
+                    </div>
+
+                {% endif %}
+
+            {% else %}
+
+                <div class="repair-warning">
+
+                    <i class="fa-solid fa-circle-exclamation"></i>
+
+                    Your login account is not linked to a student
+                    record. Please contact the administrator.
+
+                </div>
+
+            {% endif %}
+
+        {% else %}
+
+            <h2 class="repairs-heading">
+                Maintenance Dashboard
+            </h2>
+
+            <p class="repairs-description">
+                Monitor maintenance staff and track repair requests
+                across the campus.
+            </p>
+
+        {% endif %}
+
+
+        <!-- Statistics -->
+
+        <div class="repairs-stats {% if is_student %}student-stats{% endif %}">
+
+            {% if not is_student %}
+
+                <div class="repairs-stat-card staff">
+
+                    <div class="repairs-stat-icon">
+
+                        <i class="fa-solid fa-users"></i>
+
+                    </div>
+
+                    <div>
+
+                        <h3>Maintenance Staff</h3>
+
+                        <div class="repairs-stat-number">
+
+                            {{ staff_count }}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+
+            <div class="repairs-stat-card">
+
+                <div class="repairs-stat-icon">
+
+                    <i class="fa-solid fa-clipboard-list"></i>
+
+                </div>
+
+                <div>
+
+                    <h3>
+
+                        {% if is_student %}
+
+                            Total Complaints
+
+                        {% else %}
+
+                            Total Requests
+
+                        {% endif %}
+
+                    </h3>
+
+                    <div class="repairs-stat-number">
+
+                        {{ request_count }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="repairs-stat-card pending">
+
+                <div class="repairs-stat-icon">
+
+                    <i class="fa-solid fa-clock"></i>
+
+                </div>
+
+                <div>
+
+                    <h3>Pending Requests</h3>
+
+                    <div class="repairs-stat-number">
+
+                        {{ pending_count }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="repairs-stat-card progress">
+
+                <div class="repairs-stat-icon">
+
+                    <i class="fa-solid fa-spinner"></i>
+
+                </div>
+
+                <div>
+
+                    <h3>In Progress</h3>
+
+                    <div class="repairs-stat-number">
+
+                        {{ in_progress_count }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="repairs-stat-card completed">
+
+                <div class="repairs-stat-icon">
+
+                    <i class="fa-solid fa-circle-check"></i>
+
+                </div>
+
+                <div>
+
+                    <h3>Completed Requests</h3>
+
+                    <div class="repairs-stat-number">
+
+                        {{ completed_count }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        {% if is_student %}
+
+            <!-- Student quick actions -->
+
+            <h2 class="repairs-quick-heading">
+                Quick Actions
+            </h2>
+
+            <p class="repairs-description">
+                Submit a new complaint or check the status
+                of your existing complaints.
+            </p>
+
+            <div class="repairs-buttons">
+
+                {% if student and allocation %}
+
+                    <a href="{% url 'add_request' %}"
+                       class="repairs-button primary">
+
+                        <span class="repairs-button-icon">
+
+                            <i class="fa-solid fa-plus"></i>
+
+                        </span>
+
+                        <span>
+
+                            <strong>Raise Complaint</strong>
+
+                            <small>
+                                Report a problem in your hostel room.
+                            </small>
+
+                        </span>
+
+                    </a>
+
+                {% endif %}
+
+
+                <a href="{% url 'request_list' %}"
+                   class="repairs-button">
+
+                    <span class="repairs-button-icon">
+
+                        <i class="fa-solid fa-list-check"></i>
+
+                    </span>
+
+                    <span>
+
+                        <strong>My Complaints</strong>
+
+                        <small>
+                            View and track your submitted complaints.
+                        </small>
+
+                    </span>
+
+                </a>
+
+            </div>
+
+
+            <!-- Recent complaints -->
+
+            <div class="recent-complaints">
+
+                <h2 class="repairs-quick-heading">
+                    Recent Complaints
+                </h2>
+
+                <p class="repairs-description">
+                    View the latest updates on your repair complaints.
+                </p>
+
+                {% if recent_requests %}
+
+                    <div class="repair-table-wrapper">
+
+                        <table class="repair-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Complaint ID</th>
+
+                                    <th>Category</th>
+
+                                    <th>Description</th>
+
+                                    <th>Submitted On</th>
+
+                                    <th>Status</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                {% for complaint in recent_requests %}
+
+                                    <tr>
+
+                                        <td>
+                                            #{{ complaint.id }}
+                                        </td>
+
+                                        <td>
+                                            {{ complaint.category }}
+                                        </td>
+
+                                        <td>
+                                            {{ complaint.description|truncatechars:80 }}
+                                        </td>
+
+                                        <td>
+                                            {{ complaint.created_at|date:"d M Y" }}
+                                        </td>
+
+                                        <td>
+
+                                            {% if complaint.status == "Pending" %}
+
+                                                <span class="repair-status pending">
+                                                    Pending
+                                                </span>
+
+                                            {% elif complaint.status == "In Progress" %}
+
+                                                <span class="repair-status progress">
+                                                    In Progress
+                                                </span>
+
+                                            {% elif complaint.status == "Completed" %}
+
+                                                <span class="repair-status completed">
+                                                    Completed
+                                                </span>
+
+                                            {% else %}
+
+                                                {{ complaint.status }}
+
+                                            {% endif %}
+
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div class="repairs-links">
+
+                        <a href="{% url 'request_list' %}"
+                           class="repairs-link">
+
+                            <i class="fa-solid fa-clipboard-list"></i>
+
+                            View All My Complaints
+
+                        </a>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="repair-empty">
+
+                        <i class="fa-solid fa-clipboard-list"></i>
+
+                        <h3>No Complaints Yet</h3>
+
+                        <p>
+                            Your submitted repair complaints
+                            will appear here.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="repairs-links">
+
+                <a href="{% url 'dashboard' %}"
+                   class="repairs-link">
+
+                    <i class="fa-solid fa-arrow-left"></i>
+
+                    Back to Main Dashboard
+
+                </a>
+
+            </div>
+
+
+        {% else %}
+
+
+            <!-- Admin and Staff navigation -->
+
+            <div class="repairs-links">
+
+                <a href="{% url 'dashboard' %}"
+                   class="repairs-link">
+
+                    <i class="fa-solid fa-arrow-left"></i>
+
+                    Back to Main Dashboard
+
+                </a>
+
+                <a href="{% url 'request_list' %}"
+                   class="repairs-link">
+
+                    <i class="fa-solid fa-clipboard-list"></i>
+
+                    View All Repair Requests
+
+                </a>
+
+                {% if user.is_superuser %}
+
+                    <a href="/admin/" class="repairs-link">
+
+                        <i class="fa-solid fa-gear"></i>
+
+                        Manage Records in Admin
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- Admin and Staff quick links -->
+
+            <h2 class="repairs-quick-heading">
+                Quick Links
+            </h2>
+
+            <p class="repairs-description">
+                Access and manage repair requests and maintenance records.
+            </p>
+
+            <div class="repairs-buttons">
+
+                <a href="{% url 'request_list' %}"
+                   class="repairs-button">
+
+                    <span class="repairs-button-icon">
+
+                        <i class="fa-solid fa-list-check"></i>
+
+                    </span>
+
+                    <span>
+
+                        <strong>View All Requests</strong>
+
+                        <small>
+                            View and manage campus repair requests.
+                        </small>
+
+                    </span>
+
+                </a>
+
+
+                <a href="{% url 'add_request' %}"
+                   class="repairs-button">
+
+                    <span class="repairs-button-icon">
+
+                        <i class="fa-solid fa-plus"></i>
+
+                    </span>
+
+                    <span>
+
+                        <strong>Add New Request</strong>
+
+                        <small>
+                            Register a new maintenance request.
+                        </small>
+
+                    </span>
+
+                </a>
+
+
+                <a href="{% url 'dashboard' %}"
+                   class="repairs-button secondary">
+
+                    <span class="repairs-button-icon">
+
+                        <i class="fa-solid fa-house"></i>
+
+                    </span>
+
+                    <span>
+
+                        <strong>Main Dashboard</strong>
+
+                        <small>
+                            Return to the main HFMS dashboard.
+                        </small>
+
+                    </span>
+
+                </a>
+
+
+                {% if user.is_superuser %}
+
+                    <a href="/admin/"
+                       class="repairs-button secondary">
+
+                        <span class="repairs-button-icon">
+
+                            <i class="fa-solid fa-gear"></i>
+
+                        </span>
+
+                        <span>
+
+                            <strong>Manage Records in Admin</strong>
+
+                            <small>
+                                Open the Django administration site.
+                            </small>
+
+                        </span>
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

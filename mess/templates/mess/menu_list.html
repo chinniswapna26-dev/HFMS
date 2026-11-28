@@ -1,0 +1,832 @@
+{% extends "core/base.html" %}
+
+{% block title %}Mess Menu - HFMS{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .menu-wrapper {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .menu-banner {
+        background: linear-gradient(135deg, #17365f, #2563b8);
+        color: white;
+        padding: 28px;
+        border-radius: 14px;
+        margin-bottom: 25px;
+    }
+
+    .menu-banner h2 {
+        font-size: 28px;
+        margin-bottom: 10px;
+    }
+
+    .menu-banner p {
+        color: #e1eaff;
+        line-height: 1.6;
+    }
+
+    .menu-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .menu-count {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 20px;
+        min-width: 200px;
+    }
+
+    .menu-count-label {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .menu-count-value {
+        font-size: 30px;
+        font-weight: 700;
+        color: #17365f;
+    }
+
+    .menu-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        background: #2563b8;
+        color: white !important;
+        padding: 11px 16px;
+        border: none;
+        border-radius: 8px;
+        text-decoration: none !important;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .menu-btn:hover {
+        background: #17365f;
+    }
+
+    .menu-btn.secondary {
+        background: #e8eef6;
+        color: #17365f !important;
+    }
+
+    .menu-btn.edit {
+        background: #d97706;
+    }
+
+    .menu-btn.edit:hover {
+        background: #b45309;
+    }
+
+    .menu-btn.delete {
+        background: #dc2626;
+    }
+
+    .menu-btn.delete:hover {
+        background: #b91c1c;
+    }
+
+    .menu-btn.small {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+
+    .menu-filter-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 22px;
+        margin-bottom: 25px;
+    }
+
+    .menu-filter-card h3 {
+        color: #17365f;
+        font-size: 19px;
+        margin-bottom: 20px;
+    }
+
+    .menu-filter-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        gap: 16px;
+    }
+
+    .menu-field label {
+        display: block;
+        color: #334155;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .menu-field input,
+    .menu-field select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 11px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: white;
+        color: #334155;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .menu-field input:focus,
+    .menu-field select:focus {
+        border-color: #2563b8;
+        box-shadow: 0 0 0 3px rgba(37, 99, 184, 0.1);
+    }
+
+    .menu-filter-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+    }
+
+    .menu-table-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 22px;
+        margin-bottom: 25px;
+    }
+
+    .menu-table-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .menu-table-heading h3 {
+        color: #17365f;
+        font-size: 20px;
+        margin: 0;
+    }
+
+    .menu-result-count {
+        background: #e8f1ff;
+        color: #2563b8;
+        padding: 7px 12px;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .menu-table-scroll {
+        overflow-x: auto;
+    }
+
+    .menu-table {
+        width: 100%;
+        min-width: 800px;
+        border-collapse: collapse;
+    }
+
+    .menu-table th {
+        background: #17365f;
+        color: white;
+        padding: 14px 16px;
+        font-size: 14px;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .menu-table td {
+        padding: 16px;
+        border-bottom: 1px solid #e2e8f0;
+        color: #334155;
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    .menu-table tbody tr:nth-child(even) {
+        background: #f8fafc;
+    }
+
+    .menu-table tbody tr:hover {
+        background: #edf4ff;
+    }
+
+    .menu-food-text {
+        min-width: 180px;
+        max-width: 450px;
+        line-height: 1.7;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .meal-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 12px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .meal-breakfast {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .meal-lunch {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .meal-dinner {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .meal-other {
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .menu-row-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+
+    .menu-row-actions form {
+        margin: 0;
+    }
+
+    .menu-empty {
+        text-align: center;
+        padding: 45px 15px !important;
+    }
+
+    .menu-empty i {
+        font-size: 40px;
+        color: #94a3b8;
+        margin-bottom: 15px;
+    }
+
+    .menu-empty h3 {
+        color: #17365f;
+        margin-bottom: 10px;
+    }
+
+    .menu-empty p {
+        color: #64748b;
+        margin-bottom: 18px;
+    }
+
+    .menu-notice {
+        background: #e8f1ff;
+        color: #174d83;
+        padding: 16px;
+        border-radius: 9px;
+        margin-bottom: 25px;
+        line-height: 1.6;
+    }
+
+    .menu-message {
+        padding: 14px 18px;
+        margin-bottom: 15px;
+        border-radius: 8px;
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .menu-message.success {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .menu-message.error {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .menu-bottom-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 25px;
+    }
+
+    @media (max-width: 900px) {
+
+        .menu-filter-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+    }
+
+    @media (max-width: 600px) {
+
+        .menu-filter-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .menu-banner {
+            padding: 20px;
+        }
+
+        .menu-filter-card,
+        .menu-table-card {
+            padding: 16px;
+        }
+
+        .menu-count {
+            width: 100%;
+        }
+
+        .menu-toolbar {
+            align-items: stretch;
+        }
+
+    }
+
+</style>
+
+
+<div class="menu-wrapper">
+
+    <!-- PAGE BANNER -->
+
+    <div class="menu-banner">
+
+        <h2>
+            <i class="fa-solid fa-utensils"></i>
+            Mess Menu
+        </h2>
+
+        <p>
+            View breakfast, lunch and dinner menus,
+            scheduled meal dates and food items.
+        </p>
+
+    </div>
+
+
+    <!-- MESSAGES -->
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div class="menu-message {{ message.tags }}">
+
+                {{ message }}
+
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+
+    <!-- MENU COUNT AND ADD BUTTON -->
+
+    <div class="menu-toolbar">
+
+        <div class="menu-count">
+
+            <div class="menu-count-label">
+
+                <i class="fa-solid fa-utensils"></i>
+                Matching Menu Records
+
+            </div>
+
+            <div class="menu-count-value">
+
+                {{ filtered_count }}
+
+            </div>
+
+        </div>
+
+
+        {% if user.is_superuser %}
+
+            <a href="{% url 'add_menu' %}"
+               class="menu-btn">
+
+                <i class="fa-solid fa-plus"></i>
+                Add New Menu
+
+            </a>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- STUDENT NOTICE -->
+
+    {% if not user.is_superuser and user.profile.role == "Student" %}
+
+        <div class="menu-notice">
+
+            <i class="fa-solid fa-circle-info"></i>
+
+            You can view available mess menus and
+            check the food items scheduled for each meal.
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- SEARCH AND FILTER -->
+
+    <div class="menu-filter-card">
+
+        <h3>
+
+            <i class="fa-solid fa-filter"></i>
+            Search and Filter Menus
+
+        </h3>
+
+
+        <form method="GET"
+              action="{% url 'menu_list' %}">
+
+            <div class="menu-filter-grid">
+
+                <div class="menu-field">
+
+                    <label for="search">
+                        Search Menu
+                    </label>
+
+                    <input type="text"
+                           id="search"
+                           name="search"
+                           value="{{ search_query }}"
+                           placeholder="Search food items or meal type">
+
+                </div>
+
+
+                <div class="menu-field">
+
+                    <label for="meal_type">
+                        Meal Type
+                    </label>
+
+                    <select name="meal_type"
+                            id="meal_type">
+
+                        <option value="">
+                            All Meal Types
+                        </option>
+
+                        {% for meal_type in meal_types %}
+
+                            <option value="{{ meal_type }}"
+                                {% if selected_meal_type == meal_type %}
+                                    selected
+                                {% endif %}>
+
+                                {{ meal_type }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="menu-field">
+
+                    <label for="date">
+                        Menu Date
+                    </label>
+
+                    <input type="date"
+                           id="date"
+                           name="date"
+                           value="{{ selected_date }}">
+
+                </div>
+
+            </div>
+
+
+            <div class="menu-filter-actions">
+
+                <button type="submit"
+                        class="menu-btn">
+
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    Search
+
+                </button>
+
+
+                <a href="{% url 'menu_list' %}"
+                   class="menu-btn secondary">
+
+                    <i class="fa-solid fa-rotate-left"></i>
+                    Clear Filters
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- MENU TABLE -->
+
+    <div class="menu-table-card">
+
+        <div class="menu-table-heading">
+
+            <h3>
+
+                <i class="fa-solid fa-list"></i>
+                Mess Menu List
+
+            </h3>
+
+            <span class="menu-result-count">
+
+                {{ filtered_count }} Records
+
+            </span>
+
+        </div>
+
+
+        <div class="menu-table-scroll">
+
+            <table class="menu-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Sl. No.</th>
+
+                        <th>Menu Date</th>
+
+                        <th>Meal Type</th>
+
+                        <th>Food Items</th>
+
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for menu in menus %}
+
+                        <tr>
+
+                            <td>
+
+                                {{ forloop.counter }}
+
+                            </td>
+
+
+                            <td>
+
+                                {{ menu.date|date:"d M Y" }}
+
+                            </td>
+
+
+                            <td>
+
+                                {% if menu.meal_type|lower == "breakfast" %}
+
+                                    <span class="meal-badge meal-breakfast">
+
+                                        <i class="fa-solid fa-mug-hot"></i>
+                                        Breakfast
+
+                                    </span>
+
+                                {% elif menu.meal_type|lower == "lunch" %}
+
+                                    <span class="meal-badge meal-lunch">
+
+                                        <i class="fa-solid fa-bowl-food"></i>
+                                        Lunch
+
+                                    </span>
+
+                                {% elif menu.meal_type|lower == "dinner" %}
+
+                                    <span class="meal-badge meal-dinner">
+
+                                        <i class="fa-solid fa-moon"></i>
+                                        Dinner
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="meal-badge meal-other">
+
+                                        {{ menu.meal_type }}
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+
+                                <div class="menu-food-text">{{ menu.menu_items|default:"Not available" }}</div>
+
+                            </td>
+
+
+                            <!-- ACTIONS -->
+
+                            <td>
+
+                                <div class="menu-row-actions">
+
+                                    <!-- VIEW DETAILS FOR ALL ALLOWED ROLES -->
+
+                                    <a href="{% url 'menu_detail' menu.id %}"
+                                       class="menu-btn small">
+
+                                        <i class="fa-solid fa-eye"></i>
+                                        View Details
+
+                                    </a>
+
+
+                                    <!-- ADMIN ONLY ACTIONS -->
+
+                                    {% if user.is_superuser %}
+
+                                        <a href="{% url 'edit_menu' menu.id %}"
+                                           class="menu-btn small edit">
+
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                            Edit
+
+                                        </a>
+
+
+                                        <form method="POST"
+                                              action="{% url 'delete_menu' menu.id %}"
+                                              onsubmit="return confirm('Are you sure you want to delete this menu?');">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="menu-btn small delete">
+
+                                                <i class="fa-solid fa-trash"></i>
+                                                Delete
+
+                                            </button>
+
+                                        </form>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="5"
+                                class="menu-empty">
+
+                                <i class="fa-solid fa-utensils"></i>
+
+                                <h3>
+                                    No Menu Records Found
+                                </h3>
+
+                                <p>
+                                    No menus match your current search
+                                    or filter selection.
+                                </p>
+
+                                <a href="{% url 'menu_list' %}"
+                                   class="menu-btn secondary">
+
+                                    Clear Filters
+
+                                </a>
+
+                                {% if user.is_superuser %}
+
+                                    <a href="{% url 'add_menu' %}"
+                                       class="menu-btn">
+
+                                        <i class="fa-solid fa-plus"></i>
+                                        Add Menu
+
+                                    </a>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- BOTTOM ACTIONS -->
+
+    <div class="menu-bottom-actions">
+
+        <a href="{% url 'menu_list' %}"
+           class="menu-btn secondary">
+
+            <i class="fa-solid fa-rotate"></i>
+            Refresh
+
+        </a>
+
+
+        {% if not user.is_superuser and user.profile.role == "Student" %}
+
+            <a href="{% url 'mess_dashboard' %}#give-feedback"
+               class="menu-btn">
+
+                <i class="fa-solid fa-comment"></i>
+                Give Feedback
+
+            </a>
+
+        {% endif %}
+
+
+        <a href="{% url 'mess_dashboard' %}"
+           class="menu-btn secondary">
+
+            <i class="fa-solid fa-arrow-left"></i>
+            Mess Dashboard
+
+        </a>
+
+
+        <a href="{% url 'dashboard' %}"
+           class="menu-btn secondary">
+
+            <i class="fa-solid fa-house"></i>
+            Main Dashboard
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

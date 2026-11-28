@@ -1,0 +1,638 @@
+{% extends "core/base.html" %}
+
+{% block title %}Visitor Records | HFMS{% endblock %}
+
+{% block content %}
+
+<style>
+    .visitor-container {
+        width: 100%;
+        color: #1e293b;
+    }
+
+    .visitor-banner {
+        background: linear-gradient(135deg, #173f72, #2864a5);
+        color: white;
+        padding: 28px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+    }
+
+    .visitor-banner h1 {
+        margin: 0 0 8px;
+        font-size: 28px;
+    }
+
+    .visitor-banner p {
+        margin: 0;
+        color: #dbeafe;
+    }
+
+    .visitor-panel {
+        background: white;
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, 0.06);
+    }
+
+    .visitor-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .visitor-top h2 {
+        color: #17365f;
+        margin: 0 0 8px;
+    }
+
+    .visitor-top p {
+        color: #64748b;
+        margin: 0;
+    }
+
+    .visitor-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        background: #1769c2;
+        color: white;
+        padding: 11px 16px;
+        border: none;
+        border-radius: 7px;
+        text-decoration: none;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .visitor-btn:hover {
+        background: #12549c;
+        color: white;
+    }
+
+    .visitor-secondary {
+        background: #eef3f9;
+        color: #17365f;
+    }
+
+    .visitor-secondary:hover {
+        background: #dbe5f1;
+        color: #17365f;
+    }
+
+    .visitor-delete {
+        background: #dc2626;
+    }
+
+    .visitor-delete:hover {
+        background: #b91c1c;
+    }
+
+    .visitor-filter-panel {
+        background: #f8fbff;
+        border: 1px solid #dbe5f1;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 22px;
+    }
+
+    .visitor-filter-panel h3 {
+        color: #17365f;
+        margin: 0 0 18px;
+    }
+
+    .visitor-filter-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        gap: 15px;
+    }
+
+    .visitor-field label {
+        display: block;
+        font-size: 14px;
+        font-weight: bold;
+        color: #334155;
+        margin-bottom: 8px;
+    }
+
+    .visitor-field input,
+    .visitor-field select {
+        width: 100%;
+        padding: 11px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        background: white;
+        color: #1e293b;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+
+    .visitor-field input:focus,
+    .visitor-field select:focus {
+        outline: none;
+        border-color: #1769c2;
+        box-shadow: 0 0 0 3px rgba(23, 105, 194, 0.1);
+    }
+
+    .visitor-filter-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+    }
+
+    .visitor-count {
+        color: #475569;
+        font-size: 14px;
+        margin-bottom: 16px;
+    }
+
+    .visitor-count strong {
+        color: #17365f;
+    }
+
+    .visitor-table-wrapper {
+        overflow-x: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+    }
+
+    .visitor-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1300px;
+    }
+
+    .visitor-table th {
+        background: #17365f;
+        color: white;
+        padding: 14px;
+        text-align: left;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    .visitor-table td {
+        padding: 14px;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    .visitor-table tr:hover td {
+        background: #f8fafc;
+    }
+
+    .visitor-status {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        white-space: nowrap;
+    }
+
+    .visitor-inside {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .visitor-outside {
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .visitor-actions {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .visitor-actions form {
+        margin: 0;
+    }
+
+    .visitor-actions .visitor-btn {
+        padding: 8px 11px;
+        font-size: 12px;
+    }
+
+    .visitor-empty {
+        text-align: center;
+        padding: 35px !important;
+        color: #64748b;
+    }
+
+    .visitor-message {
+        padding: 13px 16px;
+        border-radius: 7px;
+        margin-bottom: 15px;
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .visitor-message.error {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .visitor-bottom {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 24px;
+    }
+
+    @media (max-width: 850px) {
+        .visitor-filter-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .visitor-panel {
+            padding: 16px;
+        }
+
+        .visitor-banner {
+            padding: 20px;
+        }
+    }
+</style>
+
+
+<div class="visitor-container">
+
+    <!-- Page Banner -->
+    <div class="visitor-banner">
+        <h1>
+            <i class="fas fa-users"></i>
+            Visitor Records
+        </h1>
+
+        <p>
+            Manage and monitor campus visitor information.
+        </p>
+    </div>
+
+
+    <div class="visitor-panel">
+
+        <!-- Page Heading -->
+        <div class="visitor-top">
+
+            <div>
+                <h2>Campus Visitors</h2>
+                <p>
+                    View, search and manage visitor records.
+                </p>
+            </div>
+
+            <a href="{% url 'add_visitor' %}"
+               class="visitor-btn">
+
+                <i class="fas fa-plus"></i>
+                Add Visitor
+
+            </a>
+
+        </div>
+
+
+        <!-- Messages -->
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div class="visitor-message {{ message.tags }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+
+        <!-- Search and Filters -->
+        <div class="visitor-filter-panel">
+
+            <h3>
+                <i class="fas fa-filter"></i>
+                Search &amp; Filter Visitors
+            </h3>
+
+            <form method="GET"
+                  action="{% url 'visitor_list' %}">
+
+                <div class="visitor-filter-grid">
+
+                    <!-- Search -->
+                    <div class="visitor-field">
+
+                        <label for="visitorSearch">
+                            Search Visitors
+                        </label>
+
+                        <input type="text"
+                               id="visitorSearch"
+                               name="search"
+                               value="{{ search_query }}"
+                               placeholder="Name, phone, student or purpose">
+
+                    </div>
+
+
+                    <!-- Date Filter -->
+                    <div class="visitor-field">
+
+                        <label for="visitorDate">
+                            Entry Date
+                        </label>
+
+                        <input type="date"
+                               id="visitorDate"
+                               name="date"
+                               value="{{ selected_date }}">
+
+                    </div>
+
+
+                    <!-- Status Filter -->
+                    <div class="visitor-field">
+
+                        <label for="visitorStatus">
+                            Visitor Status
+                        </label>
+
+                        <select name="status"
+                                id="visitorStatus">
+
+                            <option value="">
+                                All Statuses
+                            </option>
+
+                            <option value="inside"
+                                {% if selected_status == "inside" %}
+                                    selected
+                                {% endif %}>
+
+                                Inside Campus
+
+                            </option>
+
+                            <option value="checked_out"
+                                {% if selected_status == "checked_out" %}
+                                    selected
+                                {% endif %}>
+
+                                Checked Out
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <div class="visitor-filter-actions">
+
+                    <button type="submit"
+                            class="visitor-btn">
+
+                        <i class="fas fa-search"></i>
+                        Apply Filters
+
+                    </button>
+
+                    <a href="{% url 'visitor_list' %}"
+                       class="visitor-btn visitor-secondary">
+
+                        <i class="fas fa-redo"></i>
+                        Clear Filters
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- Matching Record Count -->
+        <div class="visitor-count">
+
+            Showing
+            <strong>{{ filtered_count|default_if_none:"0" }}</strong>
+            visitor record(s)
+
+        </div>
+
+
+        <!-- Visitor Records Table -->
+        <div class="visitor-table-wrapper">
+
+            <table class="visitor-table">
+
+                <thead>
+
+                    <tr>
+                        <th>No.</th>
+                        <th>Visitor Name</th>
+                        <th>Phone Number</th>
+                        <th>Student Host</th>
+                        <th>Purpose</th>
+                        <th>Entry Time</th>
+                        <th>Exit Time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for visitor in visitors %}
+
+                        <tr>
+
+                            <td>
+                                {{ forloop.counter }}
+                            </td>
+
+                            <td>
+                                <strong>
+                                    {{ visitor.visitor_name }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                {{ visitor.visitor_phone }}
+                            </td>
+
+                            <td>
+
+                                {% if visitor.student_host %}
+
+                                    {{ visitor.student_host.full_name }}
+
+                                    <br>
+
+                                    <small>
+                                        {{ visitor.student_host.student_id }}
+                                    </small>
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+                                {{ visitor.purpose }}
+                            </td>
+
+                            <td>
+                                {{ visitor.entry_time|date:"d M Y, h:i A" }}
+                            </td>
+
+                            <td>
+
+                                {% if visitor.exit_time %}
+
+                                    {{ visitor.exit_time|date:"d M Y, h:i A" }}
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if visitor.exit_time %}
+
+                                    <span class="visitor-status visitor-outside">
+                                        Checked Out
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="visitor-status visitor-inside">
+                                        Inside Campus
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- Actions -->
+                            <td>
+
+                                <div class="visitor-actions">
+
+                                    
+                                    <a href="{% url 'visitor_detail' visitor.id %}"
+                                       class="visitor-btn"
+                                       style="white-space: nowrap;">
+
+                                        <i class="fas fa-eye"></i>
+                                        View Details
+
+                                    </a>
+
+                                    <a href="{% url 'edit_visitor' visitor.id %}"
+                                       class="visitor-btn">
+
+                                        <i class="fas fa-edit"></i>
+                                        Edit
+
+                                    </a>
+
+
+                                    {% if user.is_superuser or user.profile.role == "Admin" %}
+
+                                        <form method="POST"
+                                              action="{% url 'delete_visitor' visitor.id %}"
+                                              onsubmit="return confirm('Delete this visitor record?');">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="visitor-btn visitor-delete">
+
+                                                <i class="fas fa-trash"></i>
+                                                Delete
+
+                                            </button>
+
+                                        </form>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="9"
+                                class="visitor-empty">
+
+                                <i class="fas fa-search"></i>
+
+                                No matching visitor records found.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- Navigation Buttons -->
+        <div class="visitor-bottom">
+
+            <a href="{% url 'security_dashboard' %}"
+               class="visitor-btn visitor-secondary">
+
+                <i class="fas fa-arrow-left"></i>
+                Back to Security Dashboard
+
+            </a>
+
+            <a href="{% url 'incident_list' %}"
+               class="visitor-btn">
+
+                <i class="fas fa-shield-alt"></i>
+                Security Incidents
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

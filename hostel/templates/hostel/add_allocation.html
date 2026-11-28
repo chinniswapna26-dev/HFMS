@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Room Allocation | HFMS</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 30px 15px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 { text-align: center; }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        select, input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            margin-top: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        button, .btn {
+            display: inline-block;
+            padding: 11px 16px;
+            margin-top: 22px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .back { background: #475569; }
+
+        .message {
+            padding: 12px;
+            background: #fee2e2;
+            color: #991b1b;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Allocate Room</h1>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        {% if students and rooms %}
+            <form method="POST">
+                {% csrf_token %}
+
+                <label for="student">Select Student</label>
+                <select id="student" name="student" required>
+                    <option value="">-- Select Student --</option>
+                    {% for student in students %}
+                        <option value="{{ student.id }}">
+                            {{ student.student_id }} - {{ student.full_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label for="room">Select Room</label>
+                <select id="room" name="room" required>
+                    <option value="">-- Select Room --</option>
+                    {% for room in rooms %}
+                        <option value="{{ room.id }}">
+                            {{ room.building.name }} -
+                            Room {{ room.room_number }}
+                            (Capacity: {{ room.capacity }})
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label for="check_in">Check-in Date</label>
+                <input type="date" id="check_in"
+                       name="check_in" required>
+
+                <label for="check_out">Check-out Date (Optional)</label>
+                <input type="date" id="check_out" name="check_out">
+
+                <button type="submit">Allocate Room</button>
+
+                <a href="{% url 'allocation_list' %}" class="btn back">
+                    Cancel
+                </a>
+            </form>
+        {% else %}
+            <p class="message">
+                Please add at least one student and one room before
+                creating an allocation.
+            </p>
+
+            <a href="{% url 'add_student' %}" class="btn">
+                Add Student
+            </a>
+
+            <a href="{% url 'add_room' %}" class="btn back">
+                Add Room
+            </a>
+        {% endif %}
+        <script>
+    const checkIn = document.getElementById("check_in");
+    const checkOut = document.getElementById("check_out");
+
+    checkIn.addEventListener("change", function () {
+        checkOut.min = checkIn.value;
+
+        if (checkOut.value && checkOut.value < checkIn.value) {
+            checkOut.value = "";
+        }
+    });
+</script>
+    </div>
+</body>
+</html>

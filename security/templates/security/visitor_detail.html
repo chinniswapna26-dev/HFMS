@@ -1,0 +1,513 @@
+{% extends "core/base.html" %}
+
+{% block title %}Visitor Details | HFMS{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .vd-container {
+        max-width: 1400px;
+        margin: auto;
+    }
+
+    .vd-banner {
+        background: linear-gradient(135deg, #173f72, #2864a5);
+        color: white;
+        padding: 28px;
+        border-radius: 14px;
+        margin-bottom: 24px;
+    }
+
+    .vd-banner h1 {
+        margin: 0 0 10px;
+        font-size: 28px;
+    }
+
+    .vd-banner p {
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .vd-profile {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 22px;
+        background: #e7effc;
+        border-radius: 12px;
+        margin-bottom: 24px;
+    }
+
+    .vd-avatar {
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        background: #245eb2;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        flex-shrink: 0;
+    }
+
+    .vd-profile h2 {
+        color: #17365f;
+        margin: 0 0 8px;
+    }
+
+    .vd-profile p {
+        color: #64748b;
+        margin: 0;
+    }
+
+    .vd-panel {
+        background: white;
+        padding: 24px;
+        border: 1px solid #dfe7f1;
+        border-radius: 12px;
+        margin-bottom: 24px;
+    }
+
+    .vd-panel h2 {
+        color: #17365f;
+        font-size: 21px;
+        margin: 0 0 20px;
+    }
+
+    .vd-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .vd-item {
+        background: #f5f8fc;
+        border: 1px solid #e1e8f2;
+        padding: 18px;
+        border-radius: 9px;
+        overflow-wrap: anywhere;
+    }
+
+    .vd-label {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+
+    .vd-value {
+        color: #17365f;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .vd-status {
+        display: inline-block;
+        padding: 8px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    .vd-inside {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .vd-outside {
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .vd-purpose {
+        background: #f8fafc;
+        border-left: 4px solid #245eb2;
+        padding: 20px;
+        border-radius: 8px;
+        color: #334155;
+        line-height: 1.8;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .vd-notice {
+        padding: 16px;
+        border-radius: 9px;
+        margin-bottom: 24px;
+        line-height: 1.7;
+    }
+
+    .vd-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .vd-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 18px;
+        background: #1769c2;
+        color: white;
+        border: none;
+        border-radius: 7px;
+        text-decoration: none;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .vd-btn:hover {
+        background: #10539c;
+        color: white;
+    }
+
+    .vd-delete {
+        background: #dc2626;
+    }
+
+    .vd-delete:hover {
+        background: #b91c1c;
+    }
+
+    .vd-secondary {
+        background: #eef3f9;
+        color: #17365f;
+        border: 1px solid #d8e2ef;
+    }
+
+    .vd-secondary:hover {
+        background: #dfe9f5;
+        color: #17365f;
+    }
+
+    .vd-actions form {
+        margin: 0;
+    }
+
+    @media (max-width: 850px) {
+        .vd-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 550px) {
+        .vd-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .vd-banner {
+            padding: 20px;
+        }
+
+        .vd-banner h1 {
+            font-size: 23px;
+        }
+
+        .vd-panel {
+            padding: 18px;
+        }
+
+        .vd-actions {
+            flex-direction: column;
+        }
+
+        .vd-btn {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+
+</style>
+
+<div class="vd-container">
+
+    <!-- PAGE BANNER -->
+
+    <section class="vd-banner">
+
+        <h1>
+            <i class="fas fa-id-card"></i>
+            Visitor Details
+        </h1>
+
+        <p>
+            View campus visitor information,
+            student host details and visit status.
+        </p>
+
+    </section>
+
+
+    <!-- VISITOR PROFILE -->
+
+    <section class="vd-profile">
+
+        <div class="vd-avatar">
+            {{ visitor.visitor_name|first|upper }}
+        </div>
+
+        <div>
+
+            <h2>{{ visitor.visitor_name }}</h2>
+
+            <p>Visitor Record #{{ visitor.id }}</p>
+
+        </div>
+
+    </section>
+
+
+    <!-- VISITOR INFORMATION -->
+
+    <section class="vd-panel">
+
+        <h2>
+            <i class="fas fa-user"></i>
+            Visitor Information
+        </h2>
+
+        <div class="vd-grid">
+
+            <div class="vd-item">
+                <div class="vd-label">Visitor ID</div>
+                <div class="vd-value">#{{ visitor.id }}</div>
+            </div>
+
+            <div class="vd-item">
+                <div class="vd-label">Visitor Name</div>
+                <div class="vd-value">{{ visitor.visitor_name }}</div>
+            </div>
+
+            <div class="vd-item">
+                <div class="vd-label">Phone Number</div>
+                <div class="vd-value">{{ visitor.visitor_phone }}</div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ENTRY AND EXIT INFORMATION -->
+
+    <section class="vd-panel">
+
+        <h2>
+            <i class="fas fa-clock"></i>
+            Visit Information
+        </h2>
+
+        <div class="vd-grid">
+
+            <div class="vd-item">
+
+                <div class="vd-label">Entry Time</div>
+
+                <div class="vd-value">
+                    {{ visitor.entry_time|date:"d M Y, h:i A" }}
+                </div>
+
+            </div>
+
+            <div class="vd-item">
+
+                <div class="vd-label">Exit Time</div>
+
+                <div class="vd-value">
+
+                    {% if visitor.exit_time %}
+
+                        {{ visitor.exit_time|date:"d M Y, h:i A" }}
+
+                    {% else %}
+
+                        Not Checked Out
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <div class="vd-item">
+
+                <div class="vd-label">Current Status</div>
+
+                {% if is_inside %}
+
+                    <span class="vd-status vd-inside">
+                        Inside Campus
+                    </span>
+
+                {% else %}
+
+                    <span class="vd-status vd-outside">
+                        Checked Out
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- PURPOSE OF VISIT -->
+
+    <section class="vd-panel">
+
+        <h2>
+            <i class="fas fa-clipboard-list"></i>
+            Purpose of Visit
+        </h2>
+
+        <div class="vd-purpose">{{ visitor.purpose|default:"No purpose recorded." }}</div>
+
+    </section>
+
+
+    <!-- STUDENT HOST INFORMATION -->
+
+    <section class="vd-panel">
+
+        <h2>
+            <i class="fas fa-user-graduate"></i>
+            Student Host Information
+        </h2>
+
+        {% if student %}
+
+            <div class="vd-grid">
+
+                <div class="vd-item">
+                    <div class="vd-label">Student Name</div>
+                    <div class="vd-value">{{ student.full_name }}</div>
+                </div>
+
+                <div class="vd-item">
+                    <div class="vd-label">Student ID</div>
+                    <div class="vd-value">{{ student.student_id }}</div>
+                </div>
+
+                <div class="vd-item">
+                    <div class="vd-label">Course</div>
+                    <div class="vd-value">{{ student.course }}</div>
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <p>No student host is associated with this visit.</p>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- STATUS NOTICE -->
+
+    {% if is_inside %}
+
+        <div class="vd-notice vd-inside">
+
+            <i class="fas fa-info-circle"></i>
+
+            This visitor is currently recorded as inside the campus.
+
+        </div>
+
+    {% else %}
+
+        <div class="vd-notice vd-outside">
+
+            <i class="fas fa-check-circle"></i>
+
+            This visitor has checked out of the campus.
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- ACTION BUTTONS -->
+
+    <section class="vd-panel">
+
+        <h2>Available Actions</h2>
+
+        <div class="vd-actions">
+
+            {% if can_edit %}
+
+                <a href="{% url 'edit_visitor' visitor.id %}"
+                   class="vd-btn">
+
+                    <i class="fas fa-edit"></i>
+                    Edit Visitor
+
+                </a>
+
+            {% endif %}
+
+
+            {% if can_delete %}
+
+                <form method="POST"
+                      action="{% url 'delete_visitor' visitor.id %}"
+                      onsubmit="return confirm('Delete this visitor record?');">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="vd-btn vd-delete">
+
+                        <i class="fas fa-trash"></i>
+                        Delete Visitor
+
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+
+            <a href="{% url 'visitor_list' %}"
+               class="vd-btn vd-secondary">
+
+                <i class="fas fa-arrow-left"></i>
+                Back to Visitors
+
+            </a>
+
+
+            <a href="{% url 'security_dashboard' %}"
+               class="vd-btn vd-secondary">
+
+                <i class="fas fa-shield-alt"></i>
+                Security Dashboard
+
+            </a>
+
+
+            <a href="{% url 'dashboard' %}"
+               class="vd-btn vd-secondary">
+
+                <i class="fas fa-home"></i>
+                Main Dashboard
+
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,1118 @@
+{% extends "core/base.html" %}
+
+{% block title %}{{ user_role }} Dashboard - HFMS{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .hfms-dashboard {
+        padding: 10px 0;
+    }
+
+    .hfms-welcome {
+        background: linear-gradient(135deg, #17376c, #2563b8);
+        color: white;
+        padding: 30px;
+        border-radius: 16px;
+        margin-bottom: 28px;
+        box-shadow: 0 5px 18px rgba(23, 55, 108, 0.15);
+    }
+
+    .hfms-welcome h1 {
+        font-size: 28px;
+        margin-bottom: 12px;
+    }
+
+    .hfms-welcome p {
+        color: #e1eaff;
+        line-height: 1.7;
+    }
+
+    .dashboard-role {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.18);
+        padding: 7px 14px;
+        border-radius: 6px;
+        margin-top: 15px;
+        font-size: 14px;
+    }
+
+    .hfms-section-heading {
+        margin-bottom: 20px;
+    }
+
+    .hfms-section-heading h2 {
+        font-size: 22px;
+        color: #1e293b;
+        margin-bottom: 7px;
+    }
+
+    .hfms-section-heading p {
+        color: #64748b;
+        line-height: 1.6;
+    }
+
+    .hfms-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 35px;
+    }
+
+    .hfms-stat-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-left: 5px solid #2563b8;
+        border-radius: 14px;
+        padding: 23px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .hfms-stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .hfms-stat-top {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        margin-bottom: 18px;
+    }
+
+    .hfms-stat-icon {
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #e8f1ff;
+        color: #2563b8;
+        font-size: 19px;
+        flex-shrink: 0;
+    }
+
+    .hfms-stat-label {
+        color: #64748b;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .hfms-stat-number {
+        font-size: 32px;
+        font-weight: 700;
+        color: #17376c;
+    }
+
+    .hfms-departments {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+        margin-bottom: 28px;
+    }
+
+    .hfms-department-card {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 25px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .hfms-department-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .hfms-department-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #e8f1ff;
+        color: #2563b8;
+        font-size: 21px;
+        margin-bottom: 18px;
+    }
+
+    .hfms-department-card h3 {
+        color: #1e293b;
+        font-size: 18px;
+        margin-bottom: 10px;
+    }
+
+    .hfms-department-card p {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.7;
+        margin-bottom: 22px;
+        flex-grow: 1;
+    }
+
+    .hfms-department-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 11px 17px;
+        background: #2563b8;
+        color: white !important;
+        text-decoration: none !important;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        transition: background 0.2s;
+    }
+
+    .hfms-department-button:hover {
+        background: #17376c;
+    }
+
+    .hfms-footer-note {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 18px 22px;
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .hfms-footer-note i {
+        color: #2563b8;
+        font-size: 20px;
+    }
+
+    /* STAFF DEPARTMENT INFORMATION */
+
+    .staff-department-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        background: #ffffff;
+        border: 1px solid #dce6f2;
+        border-left: 5px solid #2563b8;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 28px;
+    }
+
+    .staff-department-info i {
+        color: #2563b8;
+        font-size: 25px;
+    }
+
+    .staff-department-info h3 {
+        font-size: 17px;
+        color: #17376c;
+        margin-bottom: 6px;
+    }
+
+    .staff-department-info p {
+        font-size: 14px;
+        color: #64748b;
+        line-height: 1.6;
+    }
+
+    .staff-warning {
+        background: #fff8e6;
+        border: 1px solid #f3d38a;
+        border-radius: 12px;
+        padding: 22px;
+        color: #856404;
+    }
+
+    .staff-warning i {
+        font-size: 25px;
+        margin-bottom: 12px;
+    }
+
+    .staff-warning h3 {
+        margin-bottom: 10px;
+        font-size: 18px;
+    }
+
+    .staff-warning p {
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    @media (max-width: 900px) {
+
+        .hfms-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+    }
+
+    @media (max-width: 600px) {
+
+        .hfms-stats,
+        .hfms-departments {
+            grid-template-columns: 1fr;
+        }
+
+        .hfms-welcome {
+            padding: 23px 20px;
+        }
+
+        .hfms-welcome h1 {
+            font-size: 24px;
+        }
+
+    }
+
+</style>
+
+
+<div class="hfms-dashboard">
+
+    <!-- ADMIN DASHBOARD -->
+
+    {% if user.is_superuser %}
+
+    <section class="hfms-welcome">
+
+        <h1>
+            <i class="fa-solid fa-user-shield"></i>
+            Welcome, {{ user.username }}!
+        </h1>
+
+        <p>
+            Manage hostel facilities, student records,
+            staff accounts and campus departments.
+        </p>
+
+        <span class="dashboard-role">
+            Administrator Dashboard
+        </span>
+
+    </section>
+
+
+    <section class="hfms-section-heading">
+
+        <h2>System Overview</h2>
+
+        <p>Overview of hostel and campus facility records.</p>
+
+    </section>
+
+
+    <section class="hfms-stats">
+
+        <div class="hfms-stat-card">
+
+            <div class="hfms-stat-top">
+
+                <div class="hfms-stat-icon">
+                    <i class="fa-solid fa-user-graduate"></i>
+                </div>
+
+                <div class="hfms-stat-label">
+                    Total Students
+                </div>
+
+            </div>
+
+            <div class="hfms-stat-number">
+                {{ student_count|default_if_none:"0" }}
+            </div>
+
+        </div>
+
+
+        <div class="hfms-stat-card">
+
+            <div class="hfms-stat-top">
+
+                <div class="hfms-stat-icon">
+                    <i class="fa-solid fa-building"></i>
+                </div>
+
+                <div class="hfms-stat-label">
+                    Hostel Buildings
+                </div>
+
+            </div>
+
+            <div class="hfms-stat-number">
+                {{ building_count|default_if_none:"0" }}
+            </div>
+
+        </div>
+
+
+        <div class="hfms-stat-card">
+
+            <div class="hfms-stat-top">
+
+                <div class="hfms-stat-icon">
+                    <i class="fa-solid fa-door-open"></i>
+                </div>
+
+                <div class="hfms-stat-label">
+                    Total Rooms
+                </div>
+
+            </div>
+
+            <div class="hfms-stat-number">
+                {{ room_count|default_if_none:"0" }}
+            </div>
+
+        </div>
+
+
+        <div class="hfms-stat-card">
+
+            <div class="hfms-stat-top">
+
+                <div class="hfms-stat-icon">
+                    <i class="fa-solid fa-bed"></i>
+                </div>
+
+                <div class="hfms-stat-label">
+                    Active Allocations
+                </div>
+
+            </div>
+
+            <div class="hfms-stat-number">
+                {{ active_allocations|default_if_none:"0" }}
+            </div>
+
+        </div>
+
+
+        <div class="hfms-stat-card">
+
+            <div class="hfms-stat-top">
+
+                <div class="hfms-stat-icon">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                </div>
+
+                <div class="hfms-stat-label">
+                    Pending Repairs
+                </div>
+
+            </div>
+
+            <div class="hfms-stat-number">
+                {{ pending_repairs|default_if_none:"0" }}
+            </div>
+
+        </div>
+
+
+        <div class="hfms-stat-card">
+
+            <div class="hfms-stat-top">
+
+                <div class="hfms-stat-icon">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+
+                <div class="hfms-stat-label">
+                    Visitor Records
+                </div>
+
+            </div>
+
+            <div class="hfms-stat-number">
+                {{ visitor_count|default_if_none:"0" }}
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="hfms-section-heading">
+
+        <h2>Manage Departments</h2>
+
+        <p>Access and manage campus departments.</p>
+
+    </section>
+
+
+    <section class="hfms-departments">
+
+        <div class="hfms-department-card">
+
+            <div class="hfms-department-icon">
+                <i class="fa-solid fa-building-user"></i>
+            </div>
+
+            <h3>Hostel Administration</h3>
+
+            <p>
+                Manage student records, hostel buildings,
+                rooms and room allocations.
+            </p>
+
+            <a href="/hostel/" class="hfms-department-button">
+                Open Management
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+        </div>
+
+
+        <div class="hfms-department-card">
+
+            <div class="hfms-department-icon">
+                <i class="fa-solid fa-utensils"></i>
+            </div>
+
+            <h3>Mess &amp; Dining</h3>
+
+            <p>
+                Manage meal menus, meal records
+                and student feedback.
+            </p>
+
+            <a href="/mess/" class="hfms-department-button">
+                Open Management
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+        </div>
+
+
+        <div class="hfms-department-card">
+
+            <div class="hfms-department-icon">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+
+            <h3>Security</h3>
+
+            <p>
+                Manage visitor records and
+                campus security incidents.
+            </p>
+
+            <a href="/security/" class="hfms-department-button">
+                Open Management
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+        </div>
+
+
+        <div class="hfms-department-card">
+
+            <div class="hfms-department-icon">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+            </div>
+
+            <h3>Repairs &amp; Maintenance</h3>
+
+            <p>
+                Track maintenance requests and
+                monitor repair progress.
+            </p>
+
+            <a href="/repairs/" class="hfms-department-button">
+                Open Management
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <section class="hfms-section-heading">
+
+        <h2>Account Management</h2>
+
+        <p>Manage HFMS user accounts and credentials.</p>
+
+    </section>
+
+
+    <section class="hfms-departments">
+
+        <!-- CREATE ACCOUNT -->
+
+        <div class="hfms-department-card">
+
+            <div class="hfms-department-icon">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
+
+            <h3>Create Account</h3>
+
+            <p>
+                Create new Admin, Student and Staff accounts.
+            </p>
+
+            <a href="{% url 'create_account' %}"
+               class="hfms-department-button">
+
+                Create Account
+                <i class="fa-solid fa-arrow-right"></i>
+
+            </a>
+
+        </div>
+
+
+        <!-- RESET USER CREDENTIALS -->
+
+        <div class="hfms-department-card">
+
+            <div class="hfms-department-icon">
+                <i class="fa-solid fa-key"></i>
+            </div>
+
+            <h3>Reset User Credentials</h3>
+
+            <p>
+                Reset usernames and passwords
+                for existing user accounts.
+            </p>
+
+            <a href="{% url 'reset_user_credentials' %}"
+               class="hfms-department-button">
+
+                Reset Credentials
+                <i class="fa-solid fa-arrow-right"></i>
+
+            </a>
+
+        </div>
+
+
+        <!-- MANAGE STAFF DEPARTMENTS -->
+
+        <div class="hfms-department-card">
+
+            <div class="hfms-department-icon">
+                <i class="fa-solid fa-users-gear"></i>
+            </div>
+
+            <h3>Manage Staff Departments</h3>
+
+            <p>
+                View existing Staff accounts, assign departments
+                and manage departmental access permissions.
+            </p>
+
+            <a href="{% url 'manage_staff_departments' %}"
+               class="hfms-department-button">
+
+                Manage Staff
+                <i class="fa-solid fa-arrow-right"></i>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    
+
+    <!-- HFMS RECENT AUDIT ACTIVITY -->
+
+    <section style="
+        background:white;
+        border:1px solid #dfe7f1;
+        border-radius:12px;
+        padding:24px;
+        margin:24px 0;
+    ">
+
+        <div style="
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            flex-wrap:wrap;
+            gap:12px;
+            margin-bottom:20px;
+        ">
+
+            <h2 style="color:#17365f;margin:0;">
+
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                Recent System Activity
+
+            </h2>
+
+            <a href="{% url 'audit_log_list' %}"
+               style="
+                   background:#1769c2;
+                   color:white;
+                   padding:11px 16px;
+                   border-radius:7px;
+                   text-decoration:none;
+                   font-weight:600;
+               ">
+
+                View All Audit Logs
+
+            </a>
+
+        </div>
+
+        {% for log in recent_audit_logs %}
+
+            <div style="
+                display:flex;
+                align-items:flex-start;
+                gap:15px;
+                padding:16px 0;
+                border-bottom:1px solid #e2e8f0;
+            ">
+
+                <div style="
+                    background:#e7effc;
+                    color:#245eb2;
+                    width:42px;
+                    height:42px;
+                    border-radius:50%;
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+                    flex-shrink:0;
+                ">
+
+                    <i class="fa-solid fa-clipboard-check"></i>
+
+                </div>
+
+                <div style="flex:1;overflow-wrap:anywhere;">
+
+                    <strong style="color:#17365f;">
+
+                        {{ log.get_action_display }}
+                        |
+                        {{ log.get_department_display }}
+
+                    </strong>
+
+                    <p style="
+                        color:#334155;
+                        margin:6px 0;
+                        line-height:1.6;
+                    ">
+
+                        {{ log.description }}
+
+                    </p>
+
+                    <small style="color:#64748b;">
+
+                        {{ log.user.username|default:"System or Deleted User" }}
+
+                        |
+
+                        {{ log.created_at|date:"d M Y, h:i A" }}
+
+                    </small>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <p style="color:#64748b;">
+                No system activities recorded yet.
+            </p>
+
+        {% endfor %}
+
+    </section>
+
+<!-- STUDENT DASHBOARD -->
+
+    {% elif user_role == "Student" %}
+
+    <section class="hfms-welcome">
+
+        <h1>
+            <i class="fa-solid fa-user-graduate"></i>
+            Welcome, {{ user.username }}!
+        </h1>
+
+        <p>
+            Access your student account, hostel information,
+            dining services and maintenance requests.
+        </p>
+
+        <span class="dashboard-role">
+            Student Dashboard
+        </span>
+
+    </section>
+
+
+    <section class="hfms-section-heading">
+
+        <h2>Student Services</h2>
+
+        <p>Access your account and available campus facilities.</p>
+
+    </section>
+
+
+    <section class="hfms-departments">
+
+        <div class="hfms-department-card">
+
+            <div class="hfms-department-icon">
+                <i class="fa-solid fa-id-card"></i>
+            </div>
+
+            <h3>My Profile</h3>
+
+            <p>
+                View your personal details and account information.
+                Manage your profile and account settings.
+            </p>
+
+            <a href="/profile/" class="hfms-department-button">
+                View Profile
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+        </div>
+
+
+        <div class="hfms-department-card">
+
+            <div class="hfms-department-icon">
+                <i class="fa-solid fa-bed"></i>
+            </div>
+
+            <h3>My Hostel</h3>
+
+            <p>
+                View your hostel building, room number,
+                room allocation details and allocation history.
+            </p>
+
+            <a href="/hostel/" class="hfms-department-button">
+                View My Hostel
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+        </div>
+
+
+        <div class="hfms-department-card">
+
+            <div class="hfms-department-icon">
+                <i class="fa-solid fa-utensils"></i>
+            </div>
+
+            <h3>Mess &amp; Dining</h3>
+
+            <p>
+                View today's breakfast, lunch and dinner menus.
+                Explore the complete mess menu.
+            </p>
+
+            <a href="/mess/" class="hfms-department-button">
+                View Mess Menu
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+        </div>
+
+
+        <div class="hfms-department-card">
+
+            <div class="hfms-department-icon">
+                <i class="fa-solid fa-wrench"></i>
+            </div>
+
+            <h3>My Repairs</h3>
+
+            <p>
+                Raise hostel maintenance complaints and
+                track the progress of your repair requests.
+            </p>
+
+            <a href="/repairs/" class="hfms-department-button">
+                View My Repairs
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- STAFF DASHBOARD -->
+
+    {% elif user_role == "Staff" %}
+
+    {% with department=user.profile.department %}
+
+    <section class="hfms-welcome">
+
+        <h1>
+            <i class="fa-solid fa-user-tie"></i>
+            Welcome, {{ user.username }}!
+        </h1>
+
+        <p>
+            Access your staff account and manage
+            operations within your assigned department.
+        </p>
+
+        <span class="dashboard-role">
+
+            {% if department %}
+
+                {{ user.profile.get_department_display }} Staff Dashboard
+
+            {% else %}
+
+                Unassigned Staff Dashboard
+
+            {% endif %}
+
+        </span>
+
+    </section>
+
+
+    <!-- ASSIGNED DEPARTMENT INFORMATION -->
+
+    {% if department %}
+
+    <div class="staff-department-info">
+
+        <i class="fa-solid fa-building-user"></i>
+
+        <div>
+
+            <h3>
+                Assigned Department:
+                {{ user.profile.get_department_display }}
+            </h3>
+
+            <p>
+                Your operational access is restricted
+                to your assigned department.
+            </p>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <section class="hfms-section-heading">
+
+        <h2>Staff Services</h2>
+
+        <p>
+            Access your account and assigned departmental services.
+        </p>
+
+    </section>
+
+
+    <section class="hfms-departments">
+
+        <!-- STAFF PROFILE -->
+
+        <div class="hfms-department-card">
+
+            <div class="hfms-department-icon">
+                <i class="fa-solid fa-id-card"></i>
+            </div>
+
+            <h3>My Profile</h3>
+
+            <p>
+                View your staff account, personal information
+                and manage your account settings.
+            </p>
+
+            <a href="/profile/" class="hfms-department-button">
+                View Profile
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+        </div>
+
+
+        <!-- HOSTEL STAFF -->
+
+        {% if department == "Hostel" %}
+
+        <div class="hfms-department-card">
+
+            <div class="hfms-department-icon">
+                <i class="fa-solid fa-building"></i>
+            </div>
+
+            <h3>Hostel Operations</h3>
+
+            <p>
+                View student records, check room availability,
+                manage room allocations and student checkouts.
+            </p>
+
+            <a href="/hostel/" class="hfms-department-button">
+                Manage Hostel
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+        </div>
+
+
+        <!-- MESS STAFF -->
+
+        {% elif department == "Mess" %}
+
+        <div class="hfms-department-card">
+
+            <div class="hfms-department-icon">
+                <i class="fa-solid fa-utensils"></i>
+            </div>
+
+            <h3>Dining Operations</h3>
+
+            <p>
+                View daily mess menus, manage meal attendance
+                records and review student feedback.
+            </p>
+
+            <a href="/mess/" class="hfms-department-button">
+                Manage Dining
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+        </div>
+
+
+        <!-- SECURITY STAFF -->
+
+        {% elif department == "Security" %}
+
+        <div class="hfms-department-card">
+
+            <div class="hfms-department-icon">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+
+            <h3>Security Operations</h3>
+
+            <p>
+                Register campus visitors, update visitor exit
+                details and view security incident records.
+            </p>
+
+            <a href="/security/" class="hfms-department-button">
+                Manage Security
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+        </div>
+
+
+        <!-- MAINTENANCE STAFF -->
+
+        {% elif department == "Repairs" %}
+
+        <div class="hfms-department-card">
+
+            <div class="hfms-department-icon">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+            </div>
+
+            <h3>Maintenance Operations</h3>
+
+            <p>
+                View maintenance complaints, coordinate repair
+                work and update repair request status.
+            </p>
+
+            <a href="/repairs/" class="hfms-department-button">
+                View Repair Requests
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+        </div>
+
+
+        <!-- STAFF WITHOUT A DEPARTMENT -->
+
+        {% else %}
+
+        <div class="staff-warning">
+
+            <i class="fa-solid fa-triangle-exclamation"></i>
+
+            <h3>Department Not Assigned</h3>
+
+            <p>
+                Your account does not have a valid assigned
+                department. Please contact the administrator
+                to activate your departmental access.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+    {% endwith %}
+
+
+    <!-- UNASSIGNED ROLE -->
+
+    {% else %}
+
+    <section class="hfms-welcome">
+
+        <h1>Welcome, {{ user.username }}!</h1>
+
+        <p>
+            Your account role has not been assigned.
+            Please contact the administrator.
+        </p>
+
+    </section>
+
+    {% endif %}
+
+
+    <div class="hfms-footer-note">
+
+        <i class="fa-solid fa-circle-info"></i>
+
+        <span>
+            HFMS brings hostel administration, dining,
+            security and maintenance together in one system.
+        </span>
+
+    </div>
+
+</div>
+
+{% endblock %}

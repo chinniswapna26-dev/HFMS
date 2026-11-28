@@ -1,0 +1,166 @@
+{% extends "core/base.html" %}
+
+{% block title %}Manage Privacy Requests | HFMS{% endblock %}
+
+{% block content %}
+
+{% include "core/privacy_styles.html" %}
+
+<div class="pr-banner">
+
+    <h1>Privacy Request Management</h1>
+
+    <p>Review personal data rights requests and grievances.</p>
+
+</div>
+
+<div class="pr-grid">
+
+    <div class="pr-stat">
+        Total Requests
+        <strong>{{ total_count }}</strong>
+    </div>
+
+    <div class="pr-stat">
+        Pending Requests
+        <strong>{{ pending_count }}</strong>
+    </div>
+
+</div>
+
+<div class="pr-card">
+
+    <h2>Filter Requests</h2>
+
+    <form method="GET">
+
+        <select name="status"
+                class="pr-input"
+                aria-label="Filter by status">
+
+            <option value="">All Statuses</option>
+
+            {% for value,label in statuses %}
+
+                <option value="{{ value }}"
+                    {% if selected_status == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <button type="submit" class="pr-btn">
+            Apply Filter
+        </button>
+
+        <a href="{% url 'manage_privacy_requests' %}"
+           class="pr-btn">
+            Clear
+        </a>
+
+    </form>
+
+</div>
+
+<div class="pr-card">
+
+    <h2>Submitted Requests</h2>
+
+    <div class="pr-notice">
+
+        Verify requests before approval.
+        Erasure requests do not automatically delete records.
+        Mark a request completed only after the requested
+        action has actually been performed.
+
+    </div>
+
+    {% for record in records %}
+
+        <div class="pr-record">
+
+            <strong>
+                PR-{{ record.id }} |
+                {{ record.get_request_type_display }}
+            </strong>
+
+            <span class="pr-badge">
+                {{ record.status }}
+            </span>
+
+            <p>
+                <strong>User:</strong>
+                {{ record.user.username|default:"Deleted User" }}
+            </p>
+
+            <p>
+                <strong>Subject:</strong>
+                {{ record.subject }}
+            </p>
+
+            <p>{{ record.description|linebreaksbr }}</p>
+
+            <p>
+                Submitted:
+                {{ record.created_at|date:"d M Y, h:i A" }}
+            </p>
+
+            <form method="POST"
+                  action="{% url 'review_privacy_request' record.id %}">
+
+                {% csrf_token %}
+
+                <label for="status-{{ record.id }}">
+                    Update Status
+                </label>
+
+                <select name="status"
+                        id="status-{{ record.id }}"
+                        class="pr-input"
+                        required>
+
+                    {% for value,label in statuses %}
+
+                        <option value="{{ value }}"
+                            {% if record.status == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <label for="response-{{ record.id }}">
+                    Administrator Response
+                </label>
+
+                <textarea name="admin_response"
+                          id="response-{{ record.id }}"
+                          class="pr-input"
+                          maxlength="5000"
+                          rows="4"
+                          required>{{ record.admin_response }}</textarea>
+
+                <button type="submit" class="pr-btn">
+                    Update Request
+                </button>
+
+            </form>
+
+        </div>
+
+    {% empty %}
+
+        <p>No matching privacy requests found.</p>
+
+    {% endfor %}
+
+</div>
+
+<a href="{% url 'dashboard' %}" class="pr-btn">
+    Back to Dashboard
+</a>
+
+{% endblock %}

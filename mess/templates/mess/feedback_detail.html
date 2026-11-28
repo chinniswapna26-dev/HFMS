@@ -1,0 +1,556 @@
+{% extends "core/base.html" %}
+
+{% block title %}Feedback Details | HFMS{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .fd-container {
+        max-width: 1400px;
+        margin: auto;
+        color: #1e293b;
+    }
+
+    .fd-banner {
+        background: linear-gradient(135deg, #173f72, #2864a5);
+        color: white;
+        padding: 28px;
+        border-radius: 12px;
+        margin-bottom: 24px;
+    }
+
+    .fd-banner h1 {
+        margin: 0 0 10px;
+        font-size: 28px;
+    }
+
+    .fd-banner p {
+        margin: 0;
+        color: #dbeafe;
+    }
+
+    .fd-profile {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        background: #e7effc;
+        padding: 22px;
+        border-radius: 12px;
+        margin-bottom: 24px;
+    }
+
+    .fd-avatar {
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        background: #245eb2;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        flex-shrink: 0;
+    }
+
+    .fd-profile h2 {
+        color: #17365f;
+        margin: 0 0 8px;
+    }
+
+    .fd-profile p {
+        color: #64748b;
+        margin: 0;
+    }
+
+    .fd-panel {
+        background: white;
+        padding: 24px;
+        border: 1px solid #dfe7f1;
+        border-radius: 12px;
+        margin-bottom: 24px;
+    }
+
+    .fd-panel h2 {
+        color: #17365f;
+        font-size: 21px;
+        margin: 0 0 20px;
+    }
+
+    .fd-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .fd-item {
+        background: #f5f8fc;
+        border: 1px solid #e1e8f2;
+        padding: 18px;
+        border-radius: 9px;
+        overflow-wrap: anywhere;
+    }
+
+    .fd-label {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+
+    .fd-value {
+        color: #17365f;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .fd-stars {
+        color: #f59e0b;
+        font-size: 30px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 12px;
+    }
+
+    .fd-star-empty {
+        color: #cbd5e1;
+    }
+
+    .fd-rating {
+        font-size: 20px;
+        font-weight: bold;
+        color: #17365f;
+    }
+
+    .fd-rating-label {
+        display: inline-block;
+        padding: 8px 14px;
+        border-radius: 20px;
+        background: #dbeafe;
+        color: #1e40af;
+        font-size: 14px;
+        margin-top: 12px;
+    }
+
+    .fd-comments {
+        background: #f8fafc;
+        border-left: 4px solid #245eb2;
+        padding: 20px;
+        border-radius: 8px;
+        line-height: 1.8;
+        color: #334155;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .fd-notice {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1e40af;
+        padding: 18px;
+        border-radius: 9px;
+        margin-bottom: 24px;
+        line-height: 1.7;
+    }
+
+    .fd-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .fd-actions form {
+        margin: 0;
+    }
+
+    .fd-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 18px;
+        background: #1769c2;
+        color: white;
+        border: none;
+        border-radius: 7px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .fd-btn:hover {
+        background: #10539c;
+        color: white;
+    }
+
+    .fd-delete {
+        background: #dc2626;
+    }
+
+    .fd-delete:hover {
+        background: #b91c1c;
+    }
+
+    .fd-secondary {
+        background: #eef3f9;
+        color: #17365f;
+        border: 1px solid #d8e2ef;
+    }
+
+    .fd-secondary:hover {
+        background: #dfe9f5;
+        color: #17365f;
+    }
+
+    @media (max-width: 850px) {
+        .fd-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 550px) {
+
+        .fd-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .fd-banner {
+            padding: 20px;
+        }
+
+        .fd-banner h1 {
+            font-size: 23px;
+        }
+
+        .fd-panel {
+            padding: 18px;
+        }
+
+        .fd-actions {
+            flex-direction: column;
+        }
+
+        .fd-btn {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+
+</style>
+
+<div class="fd-container">
+
+    <!-- PAGE BANNER -->
+
+    <section class="fd-banner">
+
+        <h1>
+
+            <i class="fas fa-comments"></i>
+
+            {% if is_student %}
+                My Feedback Details
+            {% else %}
+                Mess Feedback Details
+            {% endif %}
+
+        </h1>
+
+        <p>
+            View student feedback, ratings and comments
+            about mess services.
+        </p>
+
+    </section>
+
+
+    <!-- STUDENT PROFILE -->
+
+    <section class="fd-profile">
+
+        <div class="fd-avatar">
+            <i class="fas fa-user-graduate"></i>
+        </div>
+
+        <div>
+
+            <h2>{{ student.full_name }}</h2>
+
+            <p>
+                {{ student.student_id }} |
+                {{ student.course }}
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- FEEDBACK INFORMATION -->
+
+    <section class="fd-panel">
+
+        <h2>
+            <i class="fas fa-info-circle"></i>
+            Feedback Information
+        </h2>
+
+        <div class="fd-grid">
+
+            <div class="fd-item">
+
+                <div class="fd-label">Feedback ID</div>
+
+                <div class="fd-value">
+                    #{{ feedback.id }}
+                </div>
+
+            </div>
+
+            <div class="fd-item">
+
+                <div class="fd-label">Submitted Date</div>
+
+                <div class="fd-value">
+                    {{ feedback.created_at|date:"d M Y" }}
+                </div>
+
+            </div>
+
+            <div class="fd-item">
+
+                <div class="fd-label">Submitted Time</div>
+
+                <div class="fd-value">
+                    {{ feedback.created_at|date:"h:i A" }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- RATING -->
+
+    <section class="fd-panel">
+
+        <h2>
+            <i class="fas fa-star"></i>
+            Feedback Rating
+        </h2>
+
+        <div class="fd-stars">
+
+            {% for star in stars %}
+
+                {% if star <= feedback.rating %}
+
+                    <i class="fas fa-star"></i>
+
+                {% else %}
+
+                    <i class="fas fa-star fd-star-empty"></i>
+
+                {% endif %}
+
+            {% endfor %}
+
+        </div>
+
+        <div class="fd-rating">
+
+            {{ feedback.rating }} / 5
+
+        </div>
+
+        <div class="fd-rating-label">
+
+            {% if feedback.rating == 5 %}
+                Excellent
+            {% elif feedback.rating == 4 %}
+                Good
+            {% elif feedback.rating == 3 %}
+                Average
+            {% elif feedback.rating == 2 %}
+                Poor
+            {% elif feedback.rating == 1 %}
+                Very Poor
+            {% else %}
+                Not Rated
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- FEEDBACK COMMENTS -->
+
+    <section class="fd-panel">
+
+        <h2>
+            <i class="fas fa-comment-alt"></i>
+            Feedback Comments
+        </h2>
+
+        <div class="fd-comments">{{ feedback.comments|default:"No comments provided." }}</div>
+
+    </section>
+
+
+    <!-- STUDENT INFORMATION -->
+
+    <section class="fd-panel">
+
+        <h2>
+            <i class="fas fa-user-graduate"></i>
+            Student Information
+        </h2>
+
+        <div class="fd-grid">
+
+            <div class="fd-item">
+
+                <div class="fd-label">Student Name</div>
+
+                <div class="fd-value">
+                    {{ student.full_name }}
+                </div>
+
+            </div>
+
+            <div class="fd-item">
+
+                <div class="fd-label">Student ID</div>
+
+                <div class="fd-value">
+                    {{ student.student_id }}
+                </div>
+
+            </div>
+
+            <div class="fd-item">
+
+                <div class="fd-label">Course</div>
+
+                <div class="fd-value">
+                    {{ student.course }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ACCESS INFORMATION -->
+
+    {% if is_student %}
+
+        <div class="fd-notice">
+
+            <i class="fas fa-lock"></i>
+
+            This is your submitted feedback.
+            You can view your feedback details,
+            but you cannot edit or delete this record.
+
+        </div>
+
+    {% elif not can_edit %}
+
+        <div class="fd-notice">
+
+            <i class="fas fa-info-circle"></i>
+
+            You have read-only access to this feedback.
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- ACTIONS -->
+
+    <section class="fd-panel">
+
+        <h2>Available Actions</h2>
+
+        <div class="fd-actions">
+
+            {% if can_edit %}
+
+                <a href="{% url 'edit_feedback' feedback.id %}"
+                   class="fd-btn">
+
+                    <i class="fas fa-edit"></i>
+                    Edit Feedback
+
+                </a>
+
+            {% endif %}
+
+
+            {% if can_delete %}
+
+                <form method="POST"
+                      action="{% url 'delete_feedback' feedback.id %}"
+                      onsubmit="return confirm('Delete this feedback?');">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="fd-btn fd-delete">
+
+                        <i class="fas fa-trash"></i>
+                        Delete Feedback
+
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+
+            <a href="{% url 'feedback_list' %}"
+               class="fd-btn fd-secondary">
+
+                <i class="fas fa-arrow-left"></i>
+
+                {% if is_student %}
+                    Back to My Feedback
+                {% else %}
+                    Back to Feedback
+                {% endif %}
+
+            </a>
+
+
+            <a href="{% url 'mess_dashboard' %}"
+               class="fd-btn fd-secondary">
+
+                <i class="fas fa-utensils"></i>
+                Mess Dashboard
+
+            </a>
+
+
+            <a href="{% url 'dashboard' %}"
+               class="fd-btn fd-secondary">
+
+                <i class="fas fa-home"></i>
+                Main Dashboard
+
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

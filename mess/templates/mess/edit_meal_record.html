@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Meal Record | HFMS</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+            color: #1e293b;
+        }
+
+        header {
+            background: #142b4a;
+            color: white;
+            padding: 25px 40px;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        main {
+            max-width: 650px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button {
+            margin-top: 25px;
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Edit Meal Record</h1>
+        <p>Hostel &amp; Campus Facility Management System</p>
+    </header>
+
+    <main>
+        <div class="card">
+            <h2>Update Student Meal Attendance</h2>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <label for="student">Student</label>
+                <select id="student" name="student" required>
+                    {% for student in students %}
+                        <option value="{{ student.id }}"
+                            {% if student.id == record.student_id %}selected{% endif %}>
+                            {{ student }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label for="date">Date</label>
+                <input
+                    type="date"
+                    id="date"
+                    name="date"
+                    value="{{ record.date|date:'Y-m-d' }}"
+                    required
+                >
+
+                <label for="meal_type">Meal Type</label>
+                <select id="meal_type" name="meal_type" required>
+                    <option value="Breakfast"
+                        {% if record.meal_type == "Breakfast" %}selected{% endif %}>
+                        Breakfast
+                    </option>
+
+                    <option value="Lunch"
+                        {% if record.meal_type == "Lunch" %}selected{% endif %}>
+                        Lunch
+                    </option>
+
+                    <option value="Dinner"
+                        {% if record.meal_type == "Dinner" %}selected{% endif %}>
+                        Dinner
+                    </option>
+                </select>
+
+                <label for="attended">Attendance</label>
+                <select id="attended" name="attended" required>
+                    <option value="True"
+                        {% if record.attended %}selected{% endif %}>
+                        Present
+                    </option>
+
+                    <option value="False"
+                        {% if not record.attended %}selected{% endif %}>
+                        Absent
+                    </option>
+                </select>
+
+                <button type="submit">Save Changes</button>
+            </form>
+
+            <a class="back-link" href="{% url 'meal_records' %}">
+                ← Back to Meal Records
+            </a>
+        </div>
+    </main>
+
+</body>
+</html>

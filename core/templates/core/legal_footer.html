@@ -1,0 +1,70 @@
+<div style="
+    background:#17365f;
+    color:white;
+    padding:20px;
+    text-align:center;
+    font-size:14px;
+    line-height:2;
+">
+
+    <div style="
+        display:flex;
+        flex-wrap:wrap;
+        justify-content:center;
+        align-items:center;
+        gap:18px;
+    ">
+
+        <a href="{% url 'privacy_policy' %}"
+           style="color:white;">
+            Privacy Policy
+        </a>
+
+        <a href="{% url 'terms_conditions' %}"
+           style="color:white;">
+            Terms and Conditions
+        </a>
+
+        <button type="button"
+                onclick="hfmsOpenCookieSettings()"
+                style="
+                    background:transparent;
+                    color:white;
+                    border:0;
+                    text-decoration:underline;
+                    cursor:pointer;
+                    font-size:14px;
+                ">
+            Cookie Settings
+        </button>
+
+        <a href="{% url 'privacy_policy' %}"
+           style="color:white;">
+            Privacy and Grievance Information
+        </a>
+
+        <!-- HFMS PRIVACY RIGHTS FOOTER -->
+
+        <a href="{% url 'privacy_dashboard' %}"
+           style="color:white;">
+            Personal Data Rights / Grievance
+        </a>
+
+        {% if user.is_superuser %}
+
+            <a href="{% url 'manage_privacy_requests' %}"
+               style="color:white;">
+                Manage Privacy Requests
+            </a>
+
+        {% endif %}
+
+
+
+    </div>
+
+    <div>
+        HFMS | Hostel and Campus Facility Management System
+    </div>
+
+</div>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Mess Menu</title>
+</head>
+<body>
+    <h1>Add Mess Menu</h1>
+
+    {% for message in messages %}
+    <p>{{ message }}</p>
+{% endfor %}
+
+<form method="POST">
+    {% csrf_token %}
+
+    <label>Date:</label>
+    <input type="date" name="date" required>
+    <br><br>
+
+    <label>Meal Type:</label>
+    <select name="meal_type" required>
+        <option value="">Select meal</option>
+        <option value="Breakfast">Breakfast</option>
+        <option value="Lunch">Lunch</option>
+        <option value="Dinner">Dinner</option>
+    </select>
+    <br><br>
+
+    <label>Menu Items:</label>
+    <textarea name="menu_items" required></textarea>
+    <br><br>
+
+    <button type="submit">Save Menu</button>
+</form>
+
+<p><a href="{% url 'menu_list' %}">View All Menus</a></p>
+
+</body>
+</html>

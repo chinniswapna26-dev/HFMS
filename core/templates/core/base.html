@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}HFMS Dashboard{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f3f6fb;
+            color: #19345b;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* TOP NAVIGATION BAR */
+
+        .topbar {
+            min-height: 70px;
+            background: #17365f;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 12px 32px;
+            position: relative;
+            flex-shrink: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .brand i {
+            font-size: 30px;
+        }
+
+        .brand small {
+            font-size: 15px;
+            font-weight: normal;
+            margin-left: 12px;
+        }
+
+        /* SIDEBAR TOGGLE BUTTON */
+
+        .sidebar-toggle {
+            background: transparent;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-toggle i {
+            font-size: 22px;
+        }
+
+        .sidebar-toggle:hover {
+            background: #2c5d99;
+        }
+
+        /* PROFILE SECTION */
+
+        .profile {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+            font-size: 14px;
+            flex-wrap: wrap;
+        }
+
+        .role-badge {
+            background: #2c5d99;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .profile-menu {
+            position: relative;
+        }
+
+        .profile-trigger {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: white;
+            background: transparent;
+            border: none;
+            font-family: inherit;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .profile-trigger:hover,
+        .profile-trigger:focus {
+            background: #2c5d99;
+        }
+
+        .profile-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            min-width: 180px;
+            background: white;
+            color: #19345b;
+            border-radius: 8px;
+            box-shadow: 0 5px 18px #0003;
+            overflow: hidden;
+            z-index: 200;
+        }
+
+        .profile-dropdown.show {
+            display: block;
+        }
+
+        .profile-dropdown a,
+        .profile-dropdown button {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 13px 16px;
+            color: #19345b;
+            background: white;
+            border: none;
+            text-decoration: none;
+            text-align: left;
+            font-family: inherit;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .profile-dropdown a:hover,
+        .profile-dropdown button:hover {
+            background: #edf4ff;
+        }
+
+        .profile-dropdown form {
+            border-top: 1px solid #e4eaf2;
+        }
+
+        /* LOGIN AND LOGOUT BUTTONS */
+
+        .auth-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 9px 15px;
+            border-radius: 7px;
+            background: white;
+            color: #17365f;
+            border: 1px solid white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .auth-button:hover {
+            background: #e0edff;
+            color: #12345a;
+        }
+
+        .auth-button-logout {
+            background: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        .auth-button-logout:hover {
+            background: #b02a37;
+            color: white;
+        }
+
+        /* FIXED MAIN LAYOUT */
+
+        .layout {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        /* FIXED LEFT SIDEBAR */
+
+        .sidebar {
+            width: 242px;
+            height: 100%;
+            background: #17365f;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            min-height: 0;
+            overflow: hidden;
+            transition: width 0.3s ease;
+        }
+
+        /* SIDEBAR NAVIGATION */
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .sidebar-nav::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar-nav::-webkit-scrollbar-thumb {
+            background: #49678c;
+            border-radius: 5px;
+        }
+
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 27px;
+            font-size: 16px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: background 0.2s;
+        }
+
+        .sidebar a i {
+            width: 22px;
+            font-size: 19px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #2c5d99;
+        }
+
+        /* FIXED BOTTOM LOGOUT SECTION */
+
+        .sidebar-footer {
+            margin-top: auto;
+            flex-shrink: 0;
+            width: 100%;
+            background: #17365f;
+            border-top: 1px solid #365477;
+        }
+
+        .sidebar .login-link {
+            width: 100%;
+        }
+
+        .sidebar-auth-form {
+            width: 100%;
+            margin: 0;
+        }
+
+        .sidebar-auth-form button {
+            width: 100%;
+            color: white;
+            background: transparent;
+            border: none;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 27px;
+            font-family: inherit;
+            font-size: 16px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .sidebar-auth-form button i {
+            width: 22px;
+            font-size: 19px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .sidebar-auth-form button:hover {
+            background: #2c5d99;
+        }
+
+        /* COLLAPSED SIDEBAR */
+
+        .sidebar.collapsed {
+            width: 75px;
+        }
+
+        .sidebar.collapsed .sidebar-text {
+            display: none;
+        }
+
+        .sidebar.collapsed a,
+        .sidebar.collapsed .sidebar-auth-form button {
+            justify-content: center;
+            padding: 18px 0;
+            gap: 0;
+        }
+
+        .sidebar.collapsed a i,
+        .sidebar.collapsed .sidebar-auth-form button i {
+            font-size: 21px;
+            margin: 0;
+        }
+
+        /* SCROLLABLE MAIN CONTENT */
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            min-height: 0;
+            height: 100%;
+            padding: 26px;
+            overflow-y: auto;
+            overflow-x: auto;
+            overscroll-behavior: contain;
+        }
+
+        /* MAIN CONTENT SCROLLBAR */
+
+        .main-content::-webkit-scrollbar {
+            width: 9px;
+            height: 9px;
+        }
+
+        .main-content::-webkit-scrollbar-track {
+            background: #e8edf4;
+        }
+
+        .main-content::-webkit-scrollbar-thumb {
+            background: #a5b4c7;
+            border-radius: 10px;
+        }
+
+        .main-content::-webkit-scrollbar-thumb:hover {
+            background: #7d91ac;
+        }
+
+        /* DEPARTMENT BANNER */
+
+        .department-banner {
+            background: linear-gradient(
+                120deg, #214f88, #2d619f
+            );
+            color: white;
+            min-height: 140px;
+            border-radius: 13px;
+            padding: 30px 38px;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 18px rgba(25, 52, 91, 0.10);
+        }
+
+        .department-banner > i {
+            font-size: 54px;
+        }
+
+        .department-banner h1 {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .department-banner p {
+            font-size: 17px;
+            opacity: 0.95;
+        }
+
+        /* CONTENT PANEL */
+
+        .content-panel {
+            background: white;
+            border-radius: 13px;
+            padding: 30px;
+            box-shadow: 0 3px 12px rgba(25, 52, 91, 0.06);
+        }
+
+        .content-panel h2 {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            color: #62738b;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        /* DASHBOARD CARDS */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            border: 1px solid #dce6f2;
+            border-radius: 12px;
+            padding: 25px;
+            background: #f8fbff;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .stat-icon {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background: #e0edff;
+            color: #1769c2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+            flex-shrink: 0;
+        }
+
+        .stat-card h3 {
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card strong {
+            font-size: 30px;
+            color: #1769c2;
+        }
+
+        /* QUICK LINKS */
+
+        .quick-links {
+            border-top: 1px solid #e4eaf2;
+            padding-top: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .quick-links a {
+            color: #1769c2;
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .quick-links a:hover {
+            color: #0b3f80;
+        }
+
+        .quick-links i {
+            width: 22px;
+            font-size: 19px;
+        }
+
+        .page-content {
+            overflow-x: auto;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 900px) {
+
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .brand small {
+                display: none;
+            }
+
+            .main-content {
+                padding: 18px;
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .topbar {
+                padding: 12px 16px;
+                flex-wrap: wrap;
+            }
+
+            .brand {
+                font-size: 21px;
+                gap: 10px;
+            }
+
+            .brand i {
+                font-size: 25px;
+            }
+
+            .profile {
+                gap: 8px;
+            }
+
+            .auth-button {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+
+            .layout {
+                position: relative;
+                flex-direction: row;
+            }
+
+            .sidebar {
+                position: absolute;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                width: min(242px, 85vw);
+                height: 100%;
+                z-index: 90;
+                box-shadow: 4px 0 15px rgba(0, 0, 0, 0.15);
+            }
+
+            .sidebar.collapsed {
+                display: none;
+            }
+
+            .sidebar a {
+                padding: 13px 20px;
+            }
+
+            .sidebar-auth-form button {
+                padding: 13px 20px;
+            }
+
+            .main-content {
+                width: 100%;
+                padding: 16px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .department-banner {
+                padding: 24px;
+                gap: 18px;
+            }
+
+            .department-banner > i {
+                font-size: 36px;
+            }
+
+            .department-banner h1 {
+                font-size: 25px;
+            }
+
+            .content-panel {
+                padding: 20px;
+            }
+
+        }
+
+    
+
+        /* HFMS NOTIFICATION STYLES */
+
+        .hfms-notification-bell {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            color: white;
+            font-size: 21px;
+            text-decoration: none;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .hfms-notification-bell:hover,
+        .hfms-notification-bell:focus {
+            background: #2c5d99;
+            color: white;
+        }
+
+        .hfms-notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            min-width: 18px;
+            padding: 3px 5px;
+            border-radius: 20px;
+            background: #dc2626;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+</style>
+
+</head>
+
+<body>
+
+    <!-- TOP NAVIGATION BAR -->
+
+    <header class="topbar">
+
+        <div class="brand">
+
+            <button type="button"
+                    class="sidebar-toggle"
+                    id="sidebarToggle"
+                    title="Toggle Sidebar"
+                    aria-label="Toggle Sidebar"
+                    aria-controls="sidebar"
+                    aria-expanded="true">
+
+                <i class="fa-solid fa-bars"></i>
+
+            </button>
+
+            <i class="fa-solid fa-house"></i>
+
+            <span>HFMS</span>
+
+            <small>
+                Hostel &amp; Campus Facility Management System
+            </small>
+
+        </div>
+
+        <!-- PROFILE SECTION -->
+
+        <div class="profile">
+
+            {% if user.is_authenticated %}
+
+                
+                <!-- HFMS NOTIFICATION BELL -->
+
+                <a href="{% url 'notification_list' %}"
+                   class="hfms-notification-bell"
+                   title="Notifications"
+                   aria-label="Notifications, {{ unread_notification_count }} unread">
+
+                    <i class="fa-solid fa-bell"></i>
+
+                    {% if unread_notification_count %}
+
+                        <span class="hfms-notification-badge">
+
+                            {% if unread_notification_count > 99 %}
+                                99+
+                            {% else %}
+                                {{ unread_notification_count }}
+                            {% endif %}
+
+                        </span>
+
+                    {% endif %}
+
+                </a>
+
+<div class="profile-menu">
+
+                    <button type="button"
+                            class="profile-trigger"
+                            id="profileTrigger"
+                            aria-expanded="false"
+                            aria-controls="profileDropdown">
+
+                        <i class="fa-solid fa-user"></i>
+
+                        <span>{{ user.username }}</span>
+
+                        <span class="role-badge">
+
+                            {% if user.is_superuser %}
+
+                                Admin
+
+                            {% elif user.profile.role == "Staff" %}
+
+                                {% if user.profile.department %}
+
+                                    {{ user.profile.get_department_display }} Staff
+
+                                {% else %}
+
+                                    Unassigned Staff
+
+                                {% endif %}
+
+                            {% else %}
+
+                                {{ user.profile.role|default:"Unassigned" }}
+
+                            {% endif %}
+
+                        </span>
+
+                        <i class="fa-solid fa-chevron-down"></i>
+
+                    </button>
+
+                    <!-- PROFILE DROPDOWN -->
+
+                    <div class="profile-dropdown"
+                         id="profileDropdown">
+
+                        <a href="/profile/">
+
+                            <i class="fa-solid fa-id-card"></i>
+
+                            My Profile
+
+                        </a>
+
+                        <a href="/settings/">
+
+                            <i class="fa-solid fa-gear"></i>
+
+                            Settings
+
+                        </a>
+
+                        <form method="post"
+                              action="{% url 'logout' %}">
+
+                            {% csrf_token %}
+
+                            <button type="submit">
+
+                                <i class="fa-solid fa-right-from-bracket"></i>
+
+                                Logout
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <a href="{% url 'login' %}"
+                   class="auth-button">
+
+                    <i class="fa-solid fa-right-to-bracket"></i>
+
+                    Login
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </header>
+
+    <!-- MAIN LAYOUT -->
+
+    <div class="layout">
+
+        <!-- ROLE AND DEPARTMENT BASED SIDEBAR -->
+
+        <aside class="sidebar" id="sidebar">
+
+            <nav class="sidebar-nav">
+
+                <!-- DASHBOARD -->
+
+                <a href="/"
+                   title="Dashboard"
+                   aria-label="Dashboard"
+                   class="{% if request.path == '/' %}active{% endif %}">
+
+                    <i class="fa-solid fa-grip"></i>
+
+                    <span class="sidebar-text">
+                        Dashboard
+                    </span>
+
+                </a>
+
+                {% if user.is_authenticated %}
+
+                    {% with role=user.profile.role department=user.profile.department %}
+
+                        <!-- HOSTEL DEPARTMENT -->
+
+                        {% if user.is_superuser or role == "Student" or role == "Staff" and department == "Hostel" %}
+
+                            <a href="/hostel/"
+                               title="{% if not user.is_superuser and role == 'Student' %}My Hostel{% else %}Hostel{% endif %}"
+                               aria-label="{% if not user.is_superuser and role == 'Student' %}My Hostel{% else %}Hostel{% endif %}"
+                               class="{% if request.path|slice:':8' == '/hostel/' %}active{% endif %}">
+
+                                <i class="fa-solid fa-building"></i>
+
+                                <span class="sidebar-text">
+
+                                    {% if not user.is_superuser and role == "Student" %}
+
+                                        My Hostel
+
+                                    {% else %}
+
+                                        Hostel
+
+                                    {% endif %}
+
+                                </span>
+
+                            </a>
+
+                        {% endif %}
+
+
+                        <!-- MESS AND DINING DEPARTMENT -->
+
+                        {% if user.is_superuser or role == "Student" or role == "Staff" and department == "Mess" %}
+
+                            <a href="/mess/"
+                               title="Mess &amp; Dining"
+                               aria-label="Mess and Dining"
+                               class="{% if request.path|slice:':6' == '/mess/' %}active{% endif %}">
+
+                                <i class="fa-solid fa-utensils"></i>
+
+                                <span class="sidebar-text">
+
+                                    Mess &amp; Dining
+
+                                </span>
+
+                            </a>
+
+                        {% endif %}
+
+
+                        <!-- SECURITY DEPARTMENT -->
+
+                        {% if user.is_superuser or role == "Staff" and department == "Security" %}
+
+                            <a href="/security/"
+                               title="Security"
+                               aria-label="Security"
+                               class="{% if request.path|slice:':10' == '/security/' %}active{% endif %}">
+
+                                <i class="fa-solid fa-shield-halved"></i>
+
+                                <span class="sidebar-text">
+
+                                    Security
+
+                                </span>
+
+                            </a>
+
+                        {% endif %}
+
+
+                        <!-- MAINTENANCE AND REPAIRS -->
+
+                        {% if user.is_superuser or role == "Student" or role == "Staff" and department == "Repairs" %}
+
+                            <a href="/repairs/"
+                               title="{% if not user.is_superuser and role == 'Student' %}My Repairs{% else %}Repairs{% endif %}"
+                               aria-label="{% if not user.is_superuser and role == 'Student' %}My Repairs{% else %}Repairs{% endif %}"
+                               class="{% if request.path|slice:':9' == '/repairs/' %}active{% endif %}">
+
+                                <i class="fa-solid fa-wrench"></i>
+
+                                <span class="sidebar-text">
+
+                                    {% if not user.is_superuser and role == "Student" %}
+
+                                        My Repairs
+
+                                    {% else %}
+
+                                        Repairs
+
+                                    {% endif %}
+
+                                </span>
+
+                            </a>
+
+                        {% endif %}
+
+                    {% endwith %}
+
+                {% endif %}
+
+            
+
+                <!-- HFMS AUDIT SIDEBAR -->
+
+                {% if user.is_superuser %}
+
+                    <a href="{% url 'audit_log_list' %}"
+                       title="Audit Logs"
+                       aria-label="Audit Logs"
+                       class="{% if request.resolver_match.url_name == 'audit_log_list' %}active{% endif %}">
+
+                        <i class="fa-solid fa-clipboard-list"></i>
+
+                        <span class="sidebar-text">
+                            Audit Logs
+                        </span>
+
+                    </a>
+
+                {% endif %}
+
+
+
+        <!-- HFMS PRIVACY RIGHTS SIDEBAR -->
+
+        {% if user.is_authenticated %}
+
+            <a href="{% url 'privacy_dashboard' %}"
+               class="{% if request.resolver_match.url_name == 'privacy_dashboard' %}active{% endif %}">
+
+                <i class="fas fa-user-shield"></i>
+
+                <span>Personal Data Rights</span>
+
+            </a>
+
+            {% if user.is_superuser %}
+
+                <a href="{% url 'manage_privacy_requests' %}"
+                   class="{% if request.resolver_match.url_name == 'manage_privacy_requests' %}active{% endif %}">
+
+                    <i class="fas fa-shield-alt"></i>
+
+                    <span>Privacy Requests</span>
+
+                </a>
+
+            {% endif %}
+
+        {% endif %}
+
+</nav>
+
+            <!-- FIXED BOTTOM LOGOUT BUTTON -->
+
+            <div class="sidebar-footer">
+
+                {% if user.is_authenticated %}
+
+                    <form method="post"
+                          action="{% url 'logout' %}"
+                          class="sidebar-auth-form">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                title="Logout"
+                                aria-label="Logout">
+
+                            <i class="fa-solid fa-right-from-bracket"></i>
+
+                            <span class="sidebar-text">
+                                Logout
+                            </span>
+
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <a href="{% url 'login' %}"
+                       class="login-link"
+                       title="Login"
+                       aria-label="Login">
+
+                        <i class="fa-solid fa-right-to-bracket"></i>
+
+                        <span class="sidebar-text">
+                            Login
+                        </span>
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </aside>
+
+        <!-- SCROLLABLE PAGE CONTENT -->
+
+        <main class="main-content">
+
+            {% block content %}
+
+            {% endblock %}
+
+        </main>
+
+    </div>
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        // COLLAPSIBLE SIDEBAR
+
+        const sidebar =
+            document.getElementById("sidebar");
+
+        const sidebarToggle =
+            document.getElementById("sidebarToggle");
+
+        if (sidebar && sidebarToggle) {
+
+            try {
+
+                const savedState =
+                    localStorage.getItem("hfmsSidebarCollapsed");
+
+                if (savedState === "true") {
+
+                    sidebar.classList.add("collapsed");
+
+                } else if (
+                    savedState === null &&
+                    window.innerWidth <= 600
+                ) {
+
+                    sidebar.classList.add("collapsed");
+
+                }
+
+            } catch (error) {
+
+                // Sidebar works without local storage.
+
+            }
+
+            sidebarToggle.setAttribute(
+                "aria-expanded",
+                String(!sidebar.classList.contains("collapsed"))
+            );
+
+            sidebarToggle.addEventListener("click", function () {
+
+                const isCollapsed =
+                    sidebar.classList.toggle("collapsed");
+
+                sidebarToggle.setAttribute(
+                    "aria-expanded",
+                    String(!isCollapsed)
+                );
+
+                try {
+
+                    localStorage.setItem(
+                        "hfmsSidebarCollapsed",
+                        String(isCollapsed)
+                    );
+
+                } catch (error) {
+
+                    // Continue without saving the state.
+
+                }
+
+            });
+
+        }
+
+        // PROFILE DROPDOWN
+
+        const profileTrigger =
+            document.getElementById("profileTrigger");
+
+        const profileDropdown =
+            document.getElementById("profileDropdown");
+
+        if (profileTrigger && profileDropdown) {
+
+            profileTrigger.addEventListener(
+
+                "click",
+
+                function (event) {
+
+                    event.stopPropagation();
+
+                    const isOpen =
+                        profileDropdown.classList.toggle("show");
+
+                    profileTrigger.setAttribute(
+                        "aria-expanded",
+                        String(isOpen)
+                    );
+
+                }
+
+            );
+
+            document.addEventListener(
+
+                "click",
+
+                function (event) {
+
+                    if (!event.target.closest(".profile-menu")) {
+
+                        profileDropdown.classList.remove("show");
+
+                        profileTrigger.setAttribute(
+                            "aria-expanded",
+                            "false"
+                        );
+
+                    }
+
+                }
+
+            );
+
+            document.addEventListener(
+
+                "keydown",
+
+                function (event) {
+
+                    if (
+                        event.key === "Escape" &&
+                        profileDropdown.classList.contains("show")
+                    ) {
+
+                        profileDropdown.classList.remove("show");
+
+                        profileTrigger.setAttribute(
+                            "aria-expanded",
+                            "false"
+                        );
+
+                        profileTrigger.focus();
+
+                    }
+
+                }
+
+            );
+
+        }
+
+    </script>
+
+
+    {% include "core/legal_footer.html" %}
+
+
+    {% include "core/cookie_consent.html" %}
+
+</body>
+
+
+
+</html>

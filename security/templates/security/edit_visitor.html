@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Visitor | HFMS</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        header {
+            background: #102347;
+            color: white;
+            padding: 28px 6%;
+        }
+
+        main {
+            max-width: 650px;
+            margin: 35px auto;
+            padding: 28px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.07);
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 7px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button, .button {
+            display: inline-block;
+            margin-top: 22px;
+            padding: 11px 17px;
+            border: none;
+            border-radius: 6px;
+            background: #1d4ed8;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .back {
+            background: #64748b;
+            margin-left: 8px;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Security Department</h1>
+        <p>Hostel &amp; Campus Facility Management System</p>
+    </header>
+
+    <main>
+        <h2>Edit Visitor Record</h2>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <label for="visitor_name">Visitor Name</label>
+            <input
+                type="text"
+                id="visitor_name"
+                name="visitor_name"
+                value="{{ visitor.visitor_name }}"
+                maxlength="100"
+                required
+            >
+
+            <label for="visitor_phone">Phone Number</label>
+            <input
+                type="tel"
+                id="visitor_phone"
+                name="visitor_phone"
+                value="{{ visitor.visitor_phone }}"
+                maxlength="15"
+                required
+            >
+
+            <label for="student_host">Student Being Visited</label>
+            <select id="student_host" name="student_host">
+                <option value="">No student selected</option>
+                {% for student in students %}
+                    <option
+                        value="{{ student.id }}"
+                        {% if visitor.student_host_id == student.id %}selected{% endif %}
+                    >
+                        {{ student }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="purpose">Purpose of Visit</label>
+            <input
+                type="text"
+                id="purpose"
+                name="purpose"
+                value="{{ visitor.purpose }}"
+                maxlength="200"
+                required
+            >
+
+            <label for="exit_time">Exit Date and Time</label>
+            <input
+                type="datetime-local"
+                id="exit_time"
+                name="exit_time"
+                value="{% if visitor.exit_time %}{{ visitor.exit_time|date:'Y-m-d\\TH:i' }}{% endif %}"
+            >
+
+            <button type="submit">Save Changes</button>
+            <a href="{% url 'visitor_list' %}" class="button back">Cancel</a>
+        </form>
+    </main>
+</body>
+</html>

@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>HFMS | Hostel & Campus Facility Management</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f4f7fb;
+            color: #24364b;
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        section {
+            scroll-margin-top: 100px;
+        }
+
+        /* NAVIGATION BAR */
+
+        .navbar {
+            background: #17365f;
+            color: white;
+            padding: 16px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 3px 12px #0002;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            background: white;
+            color: #17365f;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 25px;
+        }
+
+        .brand h2 {
+            font-size: 23px;
+            line-height: 1.2;
+        }
+
+        .brand p {
+            font-size: 11px;
+            color: #d5e4f7;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            color: #a9d0ff;
+        }
+
+        .nav-links .login-btn {
+            background: white;
+            color: #17365f;
+            padding: 10px 24px;
+            border-radius: 7px;
+            font-weight: 700;
+        }
+
+        .nav-links .login-btn:hover {
+            background: #dceaff;
+            color: #17365f;
+        }
+
+        /* HERO SECTION */
+
+        .hero {
+            background: linear-gradient(
+                120deg, #102b4e, #245a96
+            );
+            color: white;
+            padding: 85px 8%;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            align-items: center;
+            gap: 50px;
+        }
+
+        .hero-label {
+            display: inline-block;
+            background: #ffffff20;
+            border: 1px solid #ffffff40;
+            padding: 7px 16px;
+            border-radius: 30px;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: clamp(32px, 4vw, 50px);
+            line-height: 1.2;
+            margin-bottom: 22px;
+        }
+
+        .hero p {
+            color: #dce8f8;
+            font-size: 17px;
+            max-width: 650px;
+            margin-bottom: 28px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .primary-btn,
+        .secondary-btn {
+            display: inline-block;
+            padding: 13px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .primary-btn {
+            background: white;
+            color: #17365f;
+        }
+
+        .secondary-btn {
+            border: 1px solid white;
+            color: white;
+        }
+
+        .primary-btn:hover {
+            background: #dceaff;
+        }
+
+        .secondary-btn:hover {
+            background: #ffffff20;
+        }
+
+        /* HERO SERVICE PANEL */
+
+        .hero-panel {
+            background: #ffffff12;
+            border: 1px solid #ffffff35;
+            padding: 28px;
+            border-radius: 20px;
+        }
+
+        .hero-panel h3 {
+            margin-bottom: 20px;
+            font-size: 19px;
+        }
+
+        .panel-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .panel-card {
+            background: #ffffff15;
+            border: 1px solid #ffffff20;
+            border-radius: 12px;
+            padding: 24px 10px;
+            text-align: center;
+        }
+
+        .panel-card span {
+            display: block;
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+
+        .panel-card h4 {
+            font-size: 14px;
+        }
+
+        /* LIVE STATISTICS */
+
+        .statistics {
+            background: white;
+            padding: 35px 8%;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            box-shadow: 0 3px 15px #17365f0a;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 15px;
+            border-right: 1px solid #dfe7f1;
+        }
+
+        .stat-card:last-child {
+            border-right: none;
+        }
+
+        .stat-card h2 {
+            font-size: 36px;
+            color: #17365f;
+        }
+
+        .stat-card p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* COMMON SECTION DESIGN */
+
+        .section {
+            padding: 65px 8%;
+        }
+
+        .section-heading {
+            text-align: center;
+            margin-bottom: 38px;
+        }
+
+        .section-heading span {
+            color: #2864a5;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .section-heading h2 {
+            color: #17365f;
+            font-size: 32px;
+            margin: 8px 0;
+        }
+
+        .section-heading p {
+            color: #64748b;
+            max-width: 650px;
+            margin: auto;
+        }
+
+        /* DEPARTMENT CARDS */
+
+        .department-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 22px;
+        }
+
+        .department-card {
+            background: white;
+            padding: 27px 22px;
+            border-radius: 14px;
+            border: 1px solid #e1e8f1;
+            box-shadow: 0 5px 18px #17365f08;
+            transition: 0.25s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .department-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 25px #17365f18;
+        }
+
+        .department-icon {
+            width: 65px;
+            height: 65px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            font-size: 30px;
+            margin-bottom: 20px;
+        }
+
+        .hostel-icon {
+            background: #e5efff;
+        }
+
+        .mess-icon {
+            background: #fff1db;
+        }
+
+        .security-icon {
+            background: #dcf5e9;
+        }
+
+        .repair-icon {
+            background: #eee7ff;
+        }
+
+        .department-card h3 {
+            color: #17365f;
+            font-size: 19px;
+            margin-bottom: 12px;
+        }
+
+        .department-card p {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 15px;
+        }
+
+        .department-card ul {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+
+        .department-card li {
+            font-size: 13px;
+            padding: 5px 0;
+        }
+
+        .department-card li::before {
+            content: "✓";
+            color: #16834d;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .department-link {
+            display: block;
+            background: #edf3fb;
+            color: #17365f;
+            padding: 10px;
+            border-radius: 7px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: auto;
+        }
+
+        .department-link:hover {
+            background: #17365f;
+            color: white;
+        }
+
+        /* ABOUT SECTION */
+
+        .about {
+            background: white;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 45px;
+            align-items: center;
+        }
+
+        .about-content h2 {
+            font-size: 32px;
+            color: #17365f;
+            margin-bottom: 18px;
+        }
+
+        .about-content p {
+            color: #64748b;
+            margin-bottom: 16px;
+        }
+
+        .about-features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .feature {
+            background: #f0f5fc;
+            border: 1px solid #e1e8f1;
+            padding: 22px;
+            border-radius: 12px;
+        }
+
+        .feature span {
+            font-size: 27px;
+        }
+
+        .feature h3 {
+            color: #17365f;
+            font-size: 16px;
+            margin: 8px 0;
+        }
+
+        .feature p {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        /* USER ROLES */
+
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+        }
+
+        .role-card {
+            background: white;
+            border: 1px solid #e1e8f1;
+            padding: 30px 25px;
+            border-radius: 14px;
+            text-align: center;
+        }
+
+        .role-avatar {
+            background: #e5efff;
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 34px;
+        }
+
+        .role-card h3 {
+            color: #17365f;
+            margin-bottom: 10px;
+        }
+
+        .role-card p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* CALL TO ACTION */
+
+        .cta {
+            background: linear-gradient(
+                120deg, #17365f, #2864a5
+            );
+            color: white;
+            text-align: center;
+            padding: 55px 8%;
+        }
+
+        .cta h2 {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .cta p {
+            color: #dce8f8;
+            margin-bottom: 25px;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            background: #102740;
+            color: #dce8f8;
+            padding: 40px 8% 20px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 35px;
+            margin-bottom: 30px;
+        }
+
+        .footer h3 {
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .footer p {
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .footer a {
+            display: block;
+            color: #dce8f8;
+            font-size: 13px;
+            margin-bottom: 9px;
+        }
+
+        .footer a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            border-top: 1px solid #ffffff25;
+            padding-top: 20px;
+            font-size: 12px;
+        }
+
+        /* MOBILE RESPONSIVE DESIGN */
+
+        @media (max-width: 1100px) {
+
+            .department-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+
+        @media (max-width: 800px) {
+
+            .hero,
+            .about-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                padding: 55px 6%;
+            }
+
+            .statistics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stat-card {
+                border: none;
+            }
+
+            .role-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .nav-links {
+                gap: 15px;
+            }
+
+        }
+
+        @media (max-width: 500px) {
+
+            .navbar {
+                position: relative;
+                padding: 15px 5%;
+            }
+
+            .nav-links {
+                width: 100%;
+                gap: 12px;
+            }
+
+            .nav-links a {
+                font-size: 12px;
+            }
+
+            .department-grid,
+            .about-features,
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section {
+                padding: 40px 5%;
+            }
+
+            .section-heading h2 {
+                font-size: 26px;
+            }
+
+            .hero-panel {
+                padding: 16px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- NAVIGATION BAR -->
+
+    <header class="navbar">
+
+        <a href="{% url 'landing_page' %}" class="brand">
+
+            <div class="logo">🏛</div>
+
+            <div>
+                <h2>HFMS</h2>
+                <p>Hostel & Campus Facility Management</p>
+            </div>
+
+        </a>
+
+        <nav class="nav-links" aria-label="Main navigation">
+
+            <a href="#home">Home</a>
+
+            <!-- HFMS LEGAL NAVIGATION -->
+
+            <a href="{% url 'terms_conditions' %}">
+                T&amp;C
+            </a>
+
+
+            <a href="#departments">Departments</a>
+
+            <a href="#about">About Us</a>
+
+            <a href="#roles">User Roles</a>
+
+            {% if user.is_authenticated %}
+
+                <a href="{% url 'dashboard' %}"
+                   class="login-btn">
+                    Dashboard
+                </a>
+
+            {% else %}
+
+                <a href="{% url 'login' %}"
+                   class="login-btn">
+                    Login
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+    </header>
+
+
+    <!-- HERO SECTION -->
+
+    <main>
+
+        <section class="hero" id="home">
+
+            <div class="hero-content">
+
+                <span class="hero-label">
+                    Smart Campus Management System
+                </span>
+
+                <h1>
+                    Hostel & Campus Facility
+                    Management System
+                </h1>
+
+                <p>
+                    A centralized digital platform for managing
+                    hostel accommodation, mess and dining,
+                    campus security and maintenance services
+                    efficiently.
+                </p>
+
+                <div class="hero-buttons">
+
+                    {% if user.is_authenticated %}
+
+                        <a href="{% url 'dashboard' %}"
+                           class="primary-btn">
+                            Go to Dashboard
+                        </a>
+
+                    {% else %}
+
+                        <a href="{% url 'login' %}"
+                           class="primary-btn">
+                            Login to HFMS
+                        </a>
+
+                    {% endif %}
+
+                    <a href="#departments"
+                       class="secondary-btn">
+                        Explore Departments
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="hero-panel">
+
+                <h3>Our Campus Services</h3>
+
+                <div class="panel-grid">
+
+                    <div class="panel-card">
+                        <span>🏢</span>
+                        <h4>Hostel Administration</h4>
+                    </div>
+
+                    <div class="panel-card">
+                        <span>🍽️</span>
+                        <h4>Mess & Dining</h4>
+                    </div>
+
+                    <div class="panel-card">
+                        <span>🛡️</span>
+                        <h4>Campus Security</h4>
+                    </div>
+
+                    <div class="panel-card">
+                        <span>🛠️</span>
+                        <h4>Repairs & Maintenance</h4>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+
+        <section class="statistics"
+                 aria-label="Campus statistics">
+
+            <div class="stat-card">
+                <h2>{{ building_count }}</h2>
+                <p>Hostel Buildings</p>
+            </div>
+
+            <div class="stat-card">
+                <h2>{{ room_count }}</h2>
+                <p>Hostel Rooms</p>
+            </div>
+
+            <div class="stat-card">
+                <h2>{{ department_count }}</h2>
+                <p>Departments</p>
+            </div>
+
+            <div class="stat-card">
+                <h2>{{ service_count }}</h2>
+                <p>Integrated Services</p>
+            </div>
+
+        </section>
+
+
+        <!-- DEPARTMENTS -->
+
+        <section class="section" id="departments">
+
+            <div class="section-heading">
+
+                <span>OUR DEPARTMENTS</span>
+
+                <h2>Everything in One Platform</h2>
+
+                <p>
+                    Manage essential campus facilities
+                    through four integrated departments.
+                </p>
+
+            </div>
+
+            <div class="department-grid">
+
+                <!-- HOSTEL -->
+
+                <article class="department-card">
+
+                    <div class="department-icon hostel-icon">
+                        🏢
+                    </div>
+
+                    <h3>Hostel Administration</h3>
+
+                    <p>
+                        Simplify student accommodation and
+                        hostel resource management.
+                    </p>
+
+                    <ul>
+                        <li>Student records</li>
+                        <li>Room availability</li>
+                        <li>Room allocation</li>
+                        <li>Check-in and check-out</li>
+                    </ul>
+
+                    <a href="{% url 'login' %}"
+                       class="department-link">
+                        Access Hostel Services
+                    </a>
+
+                </article>
+
+
+                <!-- MESS -->
+
+                <article class="department-card">
+
+                    <div class="department-icon mess-icon">
+                        🍽️
+                    </div>
+
+                    <h3>Mess & Dining</h3>
+
+                    <p>
+                        Organize daily meal services
+                        and improve student dining experiences.
+                    </p>
+
+                    <ul>
+                        <li>Daily meal menus</li>
+                        <li>Meal attendance</li>
+                        <li>Student feedback</li>
+                        <li>Dining records</li>
+                    </ul>
+
+                    <a href="{% url 'login' %}"
+                       class="department-link">
+                        Access Dining Services
+                    </a>
+
+                </article>
+
+
+                <!-- SECURITY -->
+
+                <article class="department-card">
+
+                    <div class="department-icon security-icon">
+                        🛡️
+                    </div>
+
+                    <h3>Campus Security</h3>
+
+                    <p>
+                        Support campus safety through
+                        organized visitor and incident records.
+                    </p>
+
+                    <ul>
+                        <li>Visitor registration</li>
+                        <li>Entry and exit tracking</li>
+                        <li>Security incident records</li>
+                        <li>Visitor history</li>
+                    </ul>
+
+                    <a href="{% url 'login' %}"
+                       class="department-link">
+                        Access Security Services
+                    </a>
+
+                </article>
+
+
+                <!-- REPAIRS -->
+
+                <article class="department-card">
+
+                    <div class="department-icon repair-icon">
+                        🛠️
+                    </div>
+
+                    <h3>Repairs & Maintenance</h3>
+
+                    <p>
+                        Report facility issues and track
+                        maintenance requests efficiently.
+                    </p>
+
+                    <ul>
+                        <li>Repair complaints</li>
+                        <li>Staff assignment</li>
+                        <li>Complaint status tracking</li>
+                        <li>Maintenance records</li>
+                    </ul>
+
+                    <a href="{% url 'login' %}"
+                       class="department-link">
+                        Access Maintenance Services
+                    </a>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- ABOUT SECTION -->
+
+        <section class="section about" id="about">
+
+            <div class="about-grid">
+
+                <div class="about-content">
+
+                    <h2>About HFMS</h2>
+
+                    <p>
+                        The Hostel & Campus Facility Management
+                        System is a web-based application designed
+                        to simplify everyday campus operations.
+                    </p>
+
+                    <p>
+                        It replaces manual record management with
+                        a centralized digital platform, helping
+                        administrators, staff and students access
+                        relevant services through a single system.
+                    </p>
+
+                    <p>
+                        HFMS aims to reduce paperwork, improve
+                        operational efficiency and provide
+                        organized access to campus facilities.
+                    </p>
+
+                </div>
+
+                <div class="about-features">
+
+                    <div class="feature">
+                        <span>🔐</span>
+                        <h3>Role-Based Access</h3>
+                        <p>
+                            Access services according to
+                            your assigned user role.
+                        </p>
+                    </div>
+
+                    <div class="feature">
+                        <span>📊</span>
+                        <h3>Centralized Dashboard</h3>
+                        <p>
+                            View relevant information
+                            through organized dashboards.
+                        </p>
+                    </div>
+
+                    <div class="feature">
+                        <span>📋</span>
+                        <h3>Digital Records</h3>
+                        <p>
+                            Manage campus records without
+                            depending on manual paperwork.
+                        </p>
+                    </div>
+
+                    <div class="feature">
+                        <span>📱</span>
+                        <h3>Responsive Interface</h3>
+                        <p>
+                            Access the landing page using
+                            desktop or mobile devices.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- USER ROLES -->
+
+        <section class="section" id="roles">
+
+            <div class="section-heading">
+
+                <span>USER ACCESS</span>
+
+                <h2>Designed for Every User</h2>
+
+                <p>
+                    Dedicated access for administrators,
+                    staff members and students.
+                </p>
+
+            </div>
+
+            <div class="role-grid">
+
+                <div class="role-card">
+
+                    <div class="role-avatar">👨‍💼</div>
+
+                    <h3>Administrator</h3>
+
+                    <p>
+                        Manage departments, user accounts,
+                        student records, room allocations
+                        and campus operations.
+                    </p>
+
+                </div>
+
+                <div class="role-card">
+
+                    <div class="role-avatar">👨‍🔧</div>
+
+                    <h3>Staff</h3>
+
+                    <p>
+                        Manage authorized operational tasks,
+                        service records and maintenance
+                        activities.
+                    </p>
+
+                </div>
+
+                <div class="role-card">
+
+                    <div class="role-avatar">🎓</div>
+
+                    <h3>Student</h3>
+
+                    <p>
+                        View personal hostel information,
+                        check meal menus, submit feedback
+                        and track repair complaints.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- CALL TO ACTION -->
+
+        <section class="cta">
+
+            <h2>Experience Smarter Campus Management</h2>
+
+            <p>
+                Access your campus services through
+                one integrated digital platform.
+            </p>
+
+            {% if user.is_authenticated %}
+
+                <a href="{% url 'dashboard' %}"
+                   class="primary-btn">
+                    Open Dashboard
+                </a>
+
+            {% else %}
+
+                <a href="{% url 'login' %}"
+                   class="primary-btn">
+                    Login to Your Account
+                </a>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        <div class="footer-grid">
+
+            <div>
+
+                <h3>HFMS</h3>
+
+                <p>
+                    Hostel & Campus Facility Management System.
+                    A centralized platform for efficient
+                    campus facility administration.
+                </p>
+
+            </div>
+
+            <div>
+
+                <h3>Quick Links</h3>
+
+                <a href="#home">Home</a>
+
+                <a href="#departments">Departments</a>
+
+                <a href="#about">About Us</a>
+
+                <a href="#roles">User Roles</a>
+
+            </div>
+
+            <div>
+
+                <h3>Account Services</h3>
+
+                {% if user.is_authenticated %}
+
+                    <a href="{% url 'dashboard' %}">
+                        Dashboard
+                    </a>
+
+                    <a href="{% url 'profile' %}">
+                        My Profile
+                    </a>
+
+                {% else %}
+
+                    <a href="{% url 'login' %}">
+                        Login
+                    </a>
+
+                    <a href="{% url 'password_reset' %}">
+                        Forgot Password
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+
+            &copy; {% now "Y" %}
+            HFMS — Hostel & Campus Facility Management System.
+
+        </div>
+
+    </footer>
+
+    {% include "core/legal_footer.html" %}
+
+
+
+    {% include "core/cookie_consent.html" %}
+
+</body>
+
+
+</html>

@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Student | HFMS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #12345a;
+            color: white;
+            padding: 22px 8%;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        h2 {
+            color: #12345a;
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            margin: 17px 0 7px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button, .back {
+            display: inline-block;
+            margin-top: 22px;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+        }
+
+        .back {
+            color: #2563eb;
+            margin-left: 8px;
+        }
+
+        .message {
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 6px;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>HFMS | Hostel Management</h1>
+    </header>
+
+    <main class="container">
+        <div class="card">
+            <h2>Add New Student</h2>
+            <p>Enter the student's details below.</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <label for="student_id">Student ID</label>
+                <input type="text" id="student_id"
+                       name="student_id" maxlength="20" required>
+
+                <label for="full_name">Full Name</label>
+                <input type="text" id="full_name"
+                       name="full_name" maxlength="100" required>
+
+                <label for="email">Email Address</label>
+                <input type="email" id="email"
+                       name="email" required>
+
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone"
+                       name="phone" maxlength="15" required>
+
+                <label for="course">Course</label>
+                <input type="text" id="course"
+                       name="course" maxlength="100" required>
+
+                <button type="submit">Save Student</button>
+
+                <a href="{% url 'hostel_dashboard' %}" class="back">
+                    Cancel
+                </a>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

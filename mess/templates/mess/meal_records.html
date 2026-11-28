@@ -1,0 +1,887 @@
+{% extends "core/base.html" %}
+
+{% block title %}Meal Records | HFMS{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .meal-container {
+        max-width: 1500px;
+        margin: 0 auto;
+    }
+
+    /* BANNER */
+
+    .meal-banner {
+        background: linear-gradient(120deg, #173f72, #2864a5);
+        color: white;
+        padding: 30px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        margin-bottom: 25px;
+    }
+
+    .meal-banner i {
+        font-size: 45px;
+    }
+
+    .meal-banner h1 {
+        margin: 0 0 10px;
+        font-size: 30px;
+    }
+
+    .meal-banner p {
+        margin: 0;
+        font-size: 15px;
+    }
+
+    /* MAIN PANEL */
+
+    .meal-panel {
+        background: white;
+        padding: 25px;
+        border-radius: 14px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    }
+
+    .meal-heading {
+        color: #17365f;
+        margin: 0 0 10px;
+        font-size: 25px;
+    }
+
+    .meal-subtitle {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 25px;
+    }
+
+    /* BUTTONS */
+
+    .meal-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 25px;
+    }
+
+    .meal-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 17px;
+        border-radius: 7px;
+        text-decoration: none;
+        color: white;
+        background: #1769c2;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .meal-btn:hover {
+        background: #10539c;
+        color: white;
+    }
+
+    .meal-btn-secondary {
+        background: #eef3f9;
+        color: #17365f;
+        border: 1px solid #d8e2ef;
+    }
+
+    .meal-btn-secondary:hover {
+        background: #dfe9f5;
+        color: #17365f;
+    }
+
+    /* SEARCH AND FILTER PANEL */
+
+    .meal-filter-panel {
+        background: #f8fbff;
+        border: 1px solid #dfe8f5;
+        padding: 22px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+    }
+
+    .meal-filter-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 18px;
+        font-weight: 600;
+        color: #17365f;
+        margin-bottom: 20px;
+    }
+
+    .meal-filter-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .meal-filter-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .meal-filter-field label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #40536b;
+    }
+
+    .meal-filter-field input,
+    .meal-filter-field select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 13px;
+        border: 1px solid #d6e0ed;
+        border-radius: 8px;
+        font-size: 14px;
+        background: white;
+        color: #334155;
+        outline: none;
+    }
+
+    .meal-filter-field input:focus,
+    .meal-filter-field select:focus {
+        border-color: #1769c2;
+        box-shadow: 0 0 0 3px rgba(23, 105, 194, 0.1);
+    }
+
+    .meal-filter-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .meal-result-count {
+        color: #64748b;
+        font-size: 14px;
+        margin-top: 20px;
+    }
+
+    .meal-result-count strong {
+        color: #1769c2;
+    }
+
+    /* MEAL RECORDS TABLE */
+
+    .meal-table-wrapper {
+        overflow-x: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+    }
+
+    .meal-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1050px;
+    }
+
+    .meal-table th,
+    .meal-table td {
+        padding: 15px 13px;
+        border-bottom: 1px solid #e2e8f0;
+        text-align: left;
+        font-size: 14px;
+    }
+
+    .meal-table th {
+        background: #17365f;
+        color: white;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .meal-table td {
+        color: #40536b;
+    }
+
+    .meal-table tbody tr:hover {
+        background: #f7faff;
+    }
+
+    .meal-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* MEAL TYPE */
+
+    .meal-type-badge {
+        display: inline-block;
+        background: #dbeafe;
+        color: #1e40af;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    /* ATTENDANCE STATUS */
+
+    .meal-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .meal-present {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .meal-absent {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    /* EDIT AND DELETE BUTTONS */
+
+    .meal-action-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .meal-action-edit {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #dbeafe;
+        color: #1d4ed8;
+        padding: 8px 12px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .meal-action-edit:hover {
+        background: #bfdbfe;
+    }
+
+    .meal-action-delete {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #fee2e2;
+        color: #b91c1c;
+        padding: 8px 12px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .meal-action-delete:hover {
+        background: #fecaca;
+    }
+
+    .meal-delete-form {
+        display: inline;
+        margin: 0;
+    }
+
+    /* EMPTY TABLE */
+
+    .meal-empty {
+        text-align: center !important;
+        padding: 35px !important;
+        color: #64748b !important;
+        line-height: 1.8;
+    }
+
+    .meal-empty a {
+        color: #1769c2;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    /* MESSAGES */
+
+    .meal-message {
+        padding: 13px 16px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        background: #eaf4ff;
+        color: #174d83;
+    }
+
+    .meal-message.success {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .meal-message.error {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .meal-message.warning {
+        background: #fff7df;
+        color: #805b0b;
+    }
+
+    /* RESPONSIVE DESIGN */
+
+    @media (max-width: 700px) {
+
+        .meal-filter-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .meal-panel {
+            padding: 18px;
+        }
+
+        .meal-banner {
+            padding: 22px;
+            gap: 15px;
+        }
+
+        .meal-banner h1 {
+            font-size: 23px;
+        }
+
+        .meal-banner i {
+            font-size: 32px;
+        }
+
+    }
+
+</style>
+
+
+<div class="meal-container">
+
+    <!-- DEPARTMENT BANNER -->
+
+    <section class="meal-banner">
+
+        <i class="fa-solid fa-clipboard-list"></i>
+
+        <div>
+
+            <h1>Meal Records</h1>
+
+            <p>
+                Hostel &amp; Campus Facility Management System
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- MAIN PANEL -->
+
+    <section class="meal-panel">
+
+        <h2 class="meal-heading">
+
+            Student Meal Attendance
+
+        </h2>
+
+        <p class="meal-subtitle">
+
+            View, search and manage student meal attendance
+            records registered in the system.
+
+        </p>
+
+
+        <!-- MESSAGES -->
+
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div class="meal-message {{ message.tags }}">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+
+        <!-- MANAGEMENT BUTTONS -->
+
+        <div class="meal-actions">
+
+            <a href="{% url 'add_meal_record' %}"
+               class="meal-btn">
+
+                <i class="fa-solid fa-plus"></i>
+
+                Add Meal Record
+
+            </a>
+
+
+            <a href="{% url 'menu_list' %}"
+               class="meal-btn">
+
+                <i class="fa-solid fa-utensils"></i>
+
+                View Mess Menu
+
+            </a>
+
+
+            <a href="{% url 'mess_dashboard' %}"
+               class="meal-btn meal-btn-secondary">
+
+                <i class="fa-solid fa-arrow-left"></i>
+
+                Back to Mess Dashboard
+
+            </a>
+
+
+            {% if user.is_superuser %}
+
+                <a href="/admin/"
+                   class="meal-btn meal-btn-secondary">
+
+                    <i class="fa-solid fa-gear"></i>
+
+                    Manage Records in Admin
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- SEARCH AND FILTER PANEL -->
+
+        <div class="meal-filter-panel">
+
+            <div class="meal-filter-title">
+
+                <i class="fa-solid fa-filter"></i>
+
+                Search and Filter Meal Records
+
+            </div>
+
+
+            <form method="GET"
+                  action="{% url 'meal_records' %}">
+
+                <div class="meal-filter-grid">
+
+
+                    <!-- SEARCH STUDENT -->
+
+                    <div class="meal-filter-field">
+
+                        <label for="mealSearch">
+
+                            Search Student
+
+                        </label>
+
+                        <input
+                            type="text"
+                            id="mealSearch"
+                            name="search"
+                            placeholder="Search student name or ID..."
+                            value="{{ search_query }}"
+                        >
+
+                    </div>
+
+
+                    <!-- MEAL TYPE FILTER -->
+
+                    <div class="meal-filter-field">
+
+                        <label for="mealTypeFilter">
+
+                            Meal Type
+
+                        </label>
+
+                        <select
+                            name="meal_type"
+                            id="mealTypeFilter">
+
+                            <option value="">
+
+                                All Meal Types
+
+                            </option>
+
+                            {% for meal_type in meal_types %}
+
+                                <option value="{{ meal_type }}"
+                                    {% if selected_meal_type == meal_type %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ meal_type }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- DATE FILTER -->
+
+                    <div class="meal-filter-field">
+
+                        <label for="dateFilter">
+
+                            Select Date
+
+                        </label>
+
+                        <input
+                            type="date"
+                            id="dateFilter"
+                            name="date"
+                            value="{{ selected_date }}"
+                        >
+
+                    </div>
+
+
+                    <!-- ATTENDANCE FILTER -->
+
+                    <div class="meal-filter-field">
+
+                        <label for="attendanceFilter">
+
+                            Attendance Status
+
+                        </label>
+
+                        <select
+                            name="attendance"
+                            id="attendanceFilter">
+
+                            <option value="">
+
+                                All Attendance
+
+                            </option>
+
+
+                            <option value="present"
+                                {% if selected_attendance == "present" %}
+                                    selected
+                                {% endif %}>
+
+                                Present
+
+                            </option>
+
+
+                            <option value="absent"
+                                {% if selected_attendance == "absent" %}
+                                    selected
+                                {% endif %}>
+
+                                Absent
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- FILTER BUTTONS -->
+
+                <div class="meal-filter-buttons">
+
+                    <button type="submit"
+                            class="meal-btn">
+
+                        <i class="fa-solid fa-magnifying-glass"></i>
+
+                        Apply Filters
+
+                    </button>
+
+
+                    <a href="{% url 'meal_records' %}"
+                       class="meal-btn meal-btn-secondary">
+
+                        <i class="fa-solid fa-rotate-left"></i>
+
+                        Clear Filters
+
+                    </a>
+
+                </div>
+
+            </form>
+
+
+            <!-- RESULT COUNT -->
+
+            <div class="meal-result-count">
+
+                <i class="fa-solid fa-circle-info"></i>
+
+                Found
+
+                <strong>{{ filtered_count }}</strong>
+
+                meal record{{ filtered_count|pluralize }}.
+
+            </div>
+
+        </div>
+
+
+        <!-- MEAL RECORDS TABLE -->
+
+        <div class="meal-table-wrapper">
+
+            <table class="meal-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>No.</th>
+
+                        <th>Student ID</th>
+
+                        <th>Student Name</th>
+
+                        <th>Date</th>
+
+                        <th>Meal Type</th>
+
+                        <th>Attendance</th>
+
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for record in records %}
+
+                        <tr>
+
+                            <td>
+
+                                {{ forloop.counter }}
+
+                            </td>
+
+
+                            <td>
+
+                                {{ record.student.student_id }}
+
+                            </td>
+
+
+                            <td>
+
+                                {{ record.student.full_name }}
+
+                            </td>
+
+
+                            <td>
+
+                                {{ record.date|date:"d M Y" }}
+
+                            </td>
+
+
+                            <td>
+
+                                <span class="meal-type-badge">
+
+                                    {{ record.meal_type }}
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- ATTENDANCE STATUS -->
+
+                            <td>
+
+                                {% if record.attended %}
+
+                                    <span class="meal-status meal-present">
+
+                                        <i class="fa-solid fa-circle-check"></i>
+
+                                        Present
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="meal-status meal-absent">
+
+                                        <i class="fa-solid fa-circle-xmark"></i>
+
+                                        Absent
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- ACTIONS -->
+
+                            <td>
+
+                                <div class="meal-action-group">
+
+
+                                    
+                                    <!-- VIEW DETAILS BUTTON -->
+
+                                    <a href="{% url 'meal_record_detail' record.id %}"
+                                       class="meal-btn"
+                                       style="padding: 8px 12px; font-size: 13px; white-space: nowrap;">
+
+                                        <i class="fa-solid fa-eye"></i>
+
+                                        View Details
+
+                                    </a>
+
+
+                                    <!-- EDIT BUTTON -->
+
+                                    <a href="{% url 'edit_meal_record' record.id %}"
+                                       class="meal-action-edit">
+
+                                        <i class="fa-solid fa-pen-to-square"></i>
+
+                                        Edit
+
+                                    </a>
+
+
+                                    <!-- DELETE BUTTON -->
+
+                                    <form
+                                        method="POST"
+                                        action="{% url 'delete_meal_record' record.id %}"
+                                        class="meal-delete-form"
+                                        onsubmit="return confirm('Are you sure you want to delete this meal record?');">
+
+                                        {% csrf_token %}
+
+                                        <button
+                                            type="submit"
+                                            class="meal-action-delete">
+
+                                            <i class="fa-solid fa-trash"></i>
+
+                                            Delete
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+
+                    {% empty %}
+
+
+                        <tr>
+
+                            <td colspan="7"
+                                class="meal-empty">
+
+                                {% if search_query or selected_meal_type or selected_date or selected_attendance %}
+
+                                    No meal records found matching your filters.
+
+                                    <br>
+
+                                    <a href="{% url 'meal_records' %}">
+
+                                        Clear filters and view all records
+
+                                    </a>
+
+                                {% else %}
+
+                                    No meal records have been added yet.
+
+                                    <br>
+
+                                    <a href="{% url 'add_meal_record' %}">
+
+                                        Add your first meal record
+
+                                    </a>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
