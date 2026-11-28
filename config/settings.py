@@ -205,7 +205,48 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DB_ENGINE = os.getenv('DB_ENGINE', 'sqlite').lower()
 
 
-if DB_ENGINE == 'postgresql':
+if os.getenv('DATABASE_URL'):
+
+    from urllib.parse import urlparse, unquote, parse_qsl
+
+    db_url = urlparse(os.environ['DATABASE_URL'])
+
+    if db_url.scheme not in ('postgresql', 'postgres'):
+        raise RuntimeError('Invalid DATABASE_URL scheme')
+
+    db_options = dict(parse_qsl(db_url.query))
+
+    db_options['sslmode'] = 'require'
+
+    DATABASES = {
+        'default': {
+
+            'ENGINE': 'django.db.backends.postgresql',
+
+            'NAME': unquote(db_url.path.lstrip('/')),
+
+            'USER': unquote(db_url.username or ''),
+
+            'PASSWORD': unquote(db_url.password or ''),
+
+            'HOST': db_url.hostname,
+
+            'PORT': db_url.port or 5432,
+
+            'OPTIONS': db_options,
+
+            'CONN_MAX_AGE': 0,
+
+        }
+    }
+
+
+elif PRODUCTION:
+
+    raise RuntimeError('DATABASE_URL is required in production')
+
+
+elif DB_ENGINE == 'postgresql':
 
     if not os.getenv('DB_PASSWORD'):
         raise RuntimeError('DB_PASSWORD is missing from .env')
@@ -403,3 +444,7 @@ if REACT_DIST.is_dir():
     STATICFILES_DIRS.append(
         ('react', REACT_DIST)
     )
+
+
+# Default primary key type
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
