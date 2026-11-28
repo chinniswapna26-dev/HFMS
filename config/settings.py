@@ -448,3 +448,5 @@ if REACT_DIST.is_dir():
 
 # Default primary key type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+EMAIL_BACKEND = "core.email_backend.BrevoEmailBackend"
